@@ -1,5 +1,11 @@
 # @stoker-platform/types
 
+## 0.5.84
+
+### Patch Changes
+
+- feat: add signature field
+
 ## 0.5.83
 
 ### Patch Changes

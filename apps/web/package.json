@@ -1,6 +1,6 @@
 {
     "name": "@stoker-platform/web-app",
-    "version": "0.5.270",
+    "version": "0.5.271",
     "type": "module",
     "license": "SEE LICENSE IN LICENSE.md",
     "scripts": {
@@ -51,9 +51,9 @@
         "@radix-ui/react-tooltip": "^1.2.16",
         "@react-google-maps/api": "^2.20.8",
         "@sentry/react": "^10.70.0",
-        "@stoker-platform/node-client": "0.5.118",
-        "@stoker-platform/utils": "0.5.103",
-        "@stoker-platform/web-client": "0.5.121",
+        "@stoker-platform/node-client": "0.5.119",
+        "@stoker-platform/utils": "0.5.104",
+        "@stoker-platform/web-client": "0.5.122",
         "@tanstack/react-table": "^8.21.3",
         "@types/react": "18.3.13",
         "@types/react-dom": "18.3.1",
@@ -86,6 +86,7 @@
         "recharts": "^2.15.4",
         "remark-gfm": "^4.0.1",
         "set-cookie-parser": "^2.7.2",
+        "signature_pad": "^5.1.8",
         "tailwind-merge": "^2.6.1",
         "tailwindcss-animate": "^1.0.7",
         "vite-plugin-eslint": "^1.8.1",

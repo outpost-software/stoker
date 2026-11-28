@@ -1,5 +1,15 @@
 # @stoker-platform/cli
 
+## 0.5.195
+
+### Patch Changes
+
+- feat: add signature field
+- Updated dependencies
+    - @stoker-platform/node-client@0.5.119
+    - @stoker-platform/types@0.5.84
+    - @stoker-platform/utils@0.5.104
+
 ## 0.5.194
 
 ### Patch Changes

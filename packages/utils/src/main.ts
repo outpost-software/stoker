@@ -60,6 +60,7 @@ export { systemFields } from "./schema/system-fields.js"
 
 export { runHooks } from "./operations/runHooks.js"
 export { addSystemFields } from "./operations/addSystemFields.js"
+export { addSignatureFields } from "./operations/addSignatureFields.js"
 export { addRelationArrays } from "./operations/addRelationArrays.js"
 export { getSingleFieldRelations } from "./operations/getSingleFieldRelations.js"
 export { addLowercaseFields } from "./operations/addLowercaseFields.js"

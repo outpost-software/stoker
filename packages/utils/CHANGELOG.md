@@ -1,5 +1,13 @@
 # @stoker-platform/utils
 
+## 0.5.104
+
+### Patch Changes
+
+- feat: add signature field
+- Updated dependencies
+    - @stoker-platform/types@0.5.84
+
 ## 0.5.103
 
 ### Patch Changes

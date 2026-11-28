@@ -2078,6 +2078,21 @@ export const lintSchema = async (noLog = false) => {
                 }
             }
 
+            if (fieldCustomization?.admin?.signature) {
+                const signature = await tryPromise(fieldCustomization.admin.signature)
+                if (signature && type !== "Map") {
+                    errors.push(
+                        `Collection ${collectionName} field ${name} is a signature field but is not a Map field`,
+                    )
+                }
+                const richText = await tryPromise(fieldCustomization.admin.richText)
+                if (signature && type === "Map" && richText) {
+                    errors.push(
+                        `Collection ${collectionName} field ${name} cannot be both a signature field and a rich text field`,
+                    )
+                }
+            }
+
             if (type === "String") {
                 const validationProperties = ["ip", "url", "email", "uuid", "emoji", "pattern"].filter(
                     (prop) => prop in field && field[prop as keyof typeof field],

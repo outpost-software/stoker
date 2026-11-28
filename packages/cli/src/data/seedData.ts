@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { faker } from "@faker-js/faker"
 import { Timestamp } from "firebase-admin/firestore"
 import { getField, getFieldCustomization, isRelationField, tryPromise } from "@stoker-platform/utils"
+import { SEED_SIGNATURE } from "./seedSignature.js"
 
 /* eslint-disable security/detect-object-injection */
 
@@ -178,8 +179,15 @@ export const seedData = async (options: any) => {
             }
             case "Map": {
                 const isRichText = await tryPromise(fieldCustomization.admin?.richText)
+                const isSignature = await tryPromise(fieldCustomization.admin?.signature)
                 record[field.name] = {}
-                if (!isRichText) {
+                if (isSignature) {
+                    record[field.name] = {
+                        Signature: SEED_SIGNATURE,
+                        Signed_At: Timestamp.now(),
+                        Signed_By: "System",
+                    }
+                } else if (!isRichText) {
                     const numKeys = Math.floor(Math.random() * 100) + 1
                     for (let j = 0; j < numKeys; j++) {
                         const key = faker.string.alpha({ length: Math.floor(Math.random() * 10) + 1 })

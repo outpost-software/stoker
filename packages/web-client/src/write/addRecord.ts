@@ -23,6 +23,7 @@ import {
 import { getAuth, validatePassword } from "firebase/auth"
 import {
     addSystemFields,
+    addSignatureFields,
     validateRecord,
     runHooks,
     addRelationArrays,
@@ -176,6 +177,7 @@ export const addRecord = async (
         serverTimestamp(),
         !!retry,
     )
+    addSignatureFields(collectionSchema, customization, record, currentUser.uid, serverTimestamp())
 
     if (softDelete) {
         record[softDelete.archivedField] = false

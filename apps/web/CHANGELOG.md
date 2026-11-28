@@ -1,5 +1,15 @@
 # @stoker-platform/web-app
 
+## 0.5.271
+
+### Patch Changes
+
+- feat: add signature field
+- Updated dependencies
+    - @stoker-platform/node-client@0.5.119
+    - @stoker-platform/utils@0.5.104
+    - @stoker-platform/web-client@0.5.122
+
 ## 0.5.270
 
 ### Patch Changes

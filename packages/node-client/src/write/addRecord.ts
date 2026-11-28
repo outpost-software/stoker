@@ -3,6 +3,7 @@ import { DocumentSnapshot, FieldValue, Timestamp, Transaction } from "firebase-a
 import { getStokerFirestore } from "../utils/getStokerFirestore.js"
 import {
     addSystemFields,
+    addSignatureFields,
     validateRecord,
     addRelationArrays,
     addInitialValues,
@@ -124,6 +125,7 @@ export const addRecord = async (
         Timestamp.now(),
         FieldValue.serverTimestamp(),
     )
+    addSignatureFields(collectionSchema, customization, record, userId || "System", FieldValue.serverTimestamp())
     if (options?.createdAt) {
         record.Created_At = options.createdAt
     }

@@ -3,6 +3,7 @@ import { DocumentSnapshot, FieldValue, Timestamp, Transaction } from "firebase-a
 import { getStokerFirestore } from "../utils/getStokerFirestore.js"
 import {
     addSystemFields,
+    addSignatureFields,
     validateRecord,
     addRelationArrays,
     addDenormalized,
@@ -213,6 +214,7 @@ export const updateRecord = async (
         Timestamp.now(),
         FieldValue.serverTimestamp(),
     )
+    addSignatureFields(collectionSchema, customization, partial, userId || "System", FieldValue.serverTimestamp())
     const originalSystemFields = cloneDeep(partial)
 
     for (const field of fields) {

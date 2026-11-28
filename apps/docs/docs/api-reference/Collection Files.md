@@ -1384,6 +1384,12 @@ Set to `true` on a String field to make it a textarea
 
 Set to `true` on a Map field to make it a rich text field
 
+#### signature
+
+`boolean | (() => boolean)`
+
+Set to `true` on a Map field to make it a signature field.
+
 #### italic
 
 `boolean | ((record?: StokerRecord) => boolean)`

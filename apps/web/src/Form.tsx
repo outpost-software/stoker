@@ -186,6 +186,7 @@ import Collection from "./Collection"
 import { Separator } from "./components/ui/separator"
 import { sortList } from "./utils/sortList"
 import MonthPicker from "./components/ui/month-picker"
+import { SignatureImage, SignaturePad } from "./SignaturePad"
 
 const useSchema = (includeComputedFields?: boolean) =>
     useMemo(() => getSchema(includeComputedFields), [includeComputedFields])
@@ -358,6 +359,7 @@ const RecordFormField = (props: FieldProps) => {
     const [isMonth, setIsMonth] = useState(false)
     const [isSlider, setIsSlider] = useState(false)
     const [isRichText, setIsRichText] = useState(false)
+    const [isSignature, setIsSignature] = useState(false)
     const [isLocation, setIsLocation] = useState<LocationFieldAdmin | undefined>(undefined)
     const [isImage, setIsImage] = useState(false)
     const [isRadio, setIsRadio] = useState(false)
@@ -376,6 +378,7 @@ const RecordFormField = (props: FieldProps) => {
                 isMonth,
                 isSlider,
                 isRichText,
+                isSignature,
                 image,
                 isLocation,
                 isRadio,
@@ -391,6 +394,7 @@ const RecordFormField = (props: FieldProps) => {
                 tryPromise(admin?.month),
                 tryPromise(admin?.slider),
                 tryPromise(admin?.richText),
+                tryPromise(admin?.signature),
                 tryPromise(admin?.image),
                 tryPromise(admin?.location),
                 tryPromise(admin?.radio),
@@ -408,6 +412,7 @@ const RecordFormField = (props: FieldProps) => {
             setIsMonth(!!isMonth)
             setIsSlider(!!isSlider)
             setIsRichText(!!isRichText)
+            setIsSignature(!!isSignature)
             setIsImage(!!image)
             setIsLocation(isLocation)
             setIsRadio(!!isRadio)
@@ -451,7 +456,7 @@ const RecordFormField = (props: FieldProps) => {
         )
     }, [collection, permissions])
 
-    if (field.type === "Map" && !isRichText) return null
+    if (field.type === "Map" && !isRichText && !isSignature) return null
 
     if (!label || !condition || (collection.auth && field.name === "User_ID")) {
         return null
@@ -467,6 +472,7 @@ const RecordFormField = (props: FieldProps) => {
 
     if (operation === "update-many") {
         if ("unique" in field && field.unique) return null
+        if (isSignature) return null
         if (customization?.admin && "readOnly" in customization.admin) return null
         if (
             "restrictUpdate" in field &&
@@ -588,6 +594,7 @@ const RecordFormField = (props: FieldProps) => {
                     description={description}
                     isDisabled={isDisabled}
                     isRichText={isRichText}
+                    isSignature={isSignature}
                     readOnly={isReadOnly}
                     icon={icon}
                 />
@@ -1872,11 +1879,72 @@ function MapField({
     field,
     readOnly,
     isRichText,
+    isSignature,
     icon,
     isDisabled,
     prevState,
-}: FieldProps & { isRichText?: boolean }) {
+}: FieldProps & { isRichText?: boolean; isSignature?: boolean }) {
     const quillRef = useRef<Quill | null>(null)
+    const [isSigning, setIsSigning] = useState(false)
+    const signedAt = isSignature ? form.watch(field.name)?.Signed_At : undefined
+    useEffect(() => {
+        if (signedAt) setIsSigning(false)
+    }, [signedAt])
+    if (isSignature) {
+        return (
+            <FormField
+                control={form.control}
+                name={field.name}
+                render={({ field: formField }) => (
+                    <FormItem>
+                        <FormLabelWithIcon
+                            collection={collection}
+                            label={label}
+                            field={field}
+                            operation={operation}
+                            icon={icon}
+                            form={form}
+                            prevState={prevState}
+                            readOnly={readOnly}
+                        />
+                        <FormControl>
+                            {!isSigning && formField.value?.Signature ? (
+                                <div className="flex flex-col gap-2">
+                                    <SignatureImage value={formField.value} form />
+                                    {!readOnly && (
+                                        <div>
+                                            <Button
+                                                type="button"
+                                                variant="outline"
+                                                size="sm"
+                                                disabled={isDisabled}
+                                                onClick={() => {
+                                                    setIsSigning(true)
+                                                    formField.onChange(null)
+                                                }}
+                                            >
+                                                Clear
+                                            </Button>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <SignaturePad
+                                    disabled={isDisabled || readOnly}
+                                    onChange={(dataUrl) => {
+                                        setIsSigning(true)
+                                        formField.onChange(dataUrl ? { Signature: dataUrl } : null)
+                                    }}
+                                />
+                            )}
+                        </FormControl>
+                        {description && <FormDescription>{description}</FormDescription>}
+                        <FormMessage className="bg-destructive p-4 rounded-md text-background dark:text-primary" />
+                    </FormItem>
+                )}
+            />
+        )
+    }
     if (isRichText) {
         return (
             <FormField

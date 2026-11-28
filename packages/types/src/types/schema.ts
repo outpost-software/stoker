@@ -28,6 +28,16 @@ export interface StokerRelationObject {
 /** An array of related record IDs, as stored on relation fields */
 export type StokerRelationArray = string[]
 
+/** The value stored on a signature field */
+export interface StokerSignature {
+    /** The signature image as a PNG data URL */
+    Signature: string
+    /** The server time at which the signature was saved */
+    Signed_At: FirestoreTimestamp | FieldValue
+    /** The auth UID of the user who saved the signature */
+    Signed_By: string
+}
+
 /** System fields automatically maintained on every record */
 export interface SystemFields {
     /** The Firestore path segments for the record's collection */
@@ -1458,6 +1468,8 @@ export interface FieldAdmin {
     slider?: boolean | (() => boolean | Promise<boolean>)
     /** Set to `true` on a Map field to make it a rich text field */
     richText?: boolean | (() => boolean | Promise<boolean>)
+    /** Set to `true` on a Map field to make it a signature field */
+    signature?: boolean | (() => boolean)
     /** Set on an Array field to make it a coordinates field. Provide starting location coordinates and zoom */
     location?: LocationFieldAdmin | (() => LocationFieldAdmin | Promise<LocationFieldAdmin>)
     /** Set to `true` on a String field to make it a time field, or on a Timestamp field to make it a datetime field */

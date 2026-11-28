@@ -18,6 +18,7 @@ import { useLayoutEffect, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 import { getSafeUrl } from "./isSafeUrl"
 import { useHidden } from "@/providers/HiddenProvider"
+import { SignatureImage } from "@/SignaturePad"
 
 const FormattedFieldImage = ({ src, alt, form }: { src: string; alt?: string; form?: boolean }) => {
     const imgRef = useRef<HTMLImageElement | null>(null)
@@ -185,7 +186,8 @@ export const getFormattedFieldValue = (
         tags: string[] | undefined,
         image: boolean | undefined,
         time: boolean | undefined,
-        currency: boolean | undefined
+        currency: boolean | undefined,
+        signature: boolean | undefined
     if (fieldCustomization) {
         badge = tryFunction(fieldCustomization.admin?.badge, [record])
         italic = tryFunction(fieldCustomization.admin?.italic, [record])
@@ -199,6 +201,7 @@ export const getFormattedFieldValue = (
         image = tryFunction(fieldCustomization.admin?.image)
         time = tryFunction(fieldCustomization.admin?.time)
         currency = tryFunction(fieldCustomization.admin?.currency)
+        signature = tryFunction(fieldCustomization.admin?.signature)
     }
 
     let value = record[field.name]
@@ -378,6 +381,9 @@ export const getFormattedFieldValue = (
                 }
                 return <span className={cn(lineClamp, "text-sm")}>{value.join(", ")}</span>
             case "Map":
+                if (signature) {
+                    return <SignatureImage value={value} form={form} />
+                }
                 return (
                     <span className={cn(lineClamp, "text-sm")}>
                         {zip(Object.keys(value), Object.values(value))

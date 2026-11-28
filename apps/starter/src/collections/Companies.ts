@@ -277,6 +277,14 @@ const Companies: GenerateSchema = (): CollectionSchema => {
                     },
                 },
             },
+            {
+                name: "Signature",
+                type: "Map",
+                admin: {
+                    signature: true,
+                    live: true,
+                },
+            },
         ],
     }
 }

@@ -70,6 +70,19 @@ const isTimestamp = () => {
     )
 }
 
+const isServerTimestamp = () => {
+    return z
+        .any()
+        .refine(
+            (data) =>
+                data &&
+                (data._methodName === "serverTimestamp" || data.constructor.name === "ServerTimestampTransform"),
+            {
+                message: "Value is not a valid server timestamp",
+            },
+        )
+}
+
 const getChatArrayItemSchema = (field: ArrayField) => {
     if (field.values?.length) {
         return z.enum(field.values as [string, ...string[]], {
@@ -96,6 +109,7 @@ const getFieldSchema = (field: CollectionField, customization?: CollectionCustom
     let hidden: boolean | undefined
     let skipFormRequiredValidation: boolean | undefined
     let image: boolean | undefined
+    let signature: boolean | undefined
     if (!chat && customization) {
         const fieldCustomization = getFieldCustomization(field, customization)
         hidden =
@@ -103,6 +117,7 @@ const getFieldSchema = (field: CollectionField, customization?: CollectionCustom
             !tryFunction(fieldCustomization.admin.condition.form)
         skipFormRequiredValidation = tryFunction(fieldCustomization.admin?.skipFormRequiredValidation)
         image = tryFunction(fieldCustomization.admin?.image)
+        signature = tryFunction(fieldCustomization.admin?.signature)
     }
 
     switch (field.type) {
@@ -289,7 +304,21 @@ const getFieldSchema = (field: CollectionField, customization?: CollectionCustom
             }
             break
         case "Map":
-            if (field.required && !hidden) {
+            if (signature) {
+                fieldSchema = z
+                    .object(
+                        {
+                            Signature: z.string().startsWith("data:image/png;base64,", "Must be a valid signature"),
+                            Signed_At: isServerTimestamp().optional(),
+                            Signed_By: z.union([z.string().length(28), z.literal("System")]).optional(),
+                        },
+                        { message: "Must be signed" },
+                    )
+                    .nullable()
+                if (field.required && !hidden && !skipFormRequiredValidation) {
+                    fieldSchema = fieldSchema.refine((data: any) => !!data, { message: "Must be signed" })
+                }
+            } else if (field.required && !hidden) {
                 if (!chat) {
                     fieldSchema = z
                         .record(z.any())

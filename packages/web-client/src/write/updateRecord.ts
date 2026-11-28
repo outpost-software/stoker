@@ -13,6 +13,7 @@ import { writeLog } from "./writeLog.js"
 import { writeBatch, doc, arrayUnion, Timestamp, serverTimestamp, deleteField, arrayRemove } from "firebase/firestore"
 import {
     addSystemFields,
+    addSignatureFields,
     validateRecord,
     runHooks,
     addRelationArrays,
@@ -211,6 +212,7 @@ export const updateRecord = async (
         serverTimestamp(),
         !!retry,
     )
+    addSignatureFields(collectionSchema, customization, partial, currentUser.uid, serverTimestamp())
 
     for (const field of fields) {
         if (!isRelationField(field) && isDeleteSentinel(partial[field.name]) && field.nullable) {
