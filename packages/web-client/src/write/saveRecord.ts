@@ -9,7 +9,7 @@ import { WriteBatch } from "firebase/firestore"
 import { uniqueValidation } from "./uniqueValidation"
 import { getCachedConfigValue, tryPromise, runHooks } from "@stoker-platform/utils"
 import { writeLog } from "./writeLog"
-import cloneDeep from "lodash/cloneDeep.js"
+import cloneDeepWith from "lodash/cloneDeepWith.js"
 import { getGlobalConfigModule, getSchema } from "../initializeStoker"
 import { addRecord } from "./addRecord"
 import { updateRecord } from "./updateRecord"
@@ -39,7 +39,9 @@ export const saveRecord = async (
 
     const attempt = async () => {
         try {
-            const batchCopy = cloneDeep(batch)
+            const batchCopy = cloneDeepWith(batch, (value, key) =>
+                key === "_firestore" || key === "_dataReader" ? value : undefined,
+            )
             await batchCopy.commit()
             return
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
