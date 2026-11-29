@@ -220,6 +220,10 @@ export const securityReport = async () => {
                                     roles[role][field.collection][
                                         `${collectionName} "${field.name}" Relation${field.preserve ? "- Preserved" : ""}`
                                     ].add("Read & Create & Update")
+                                } else {
+                                    roles[role][field.collection][
+                                        `${collectionName} "${field.name}" Relation${field.preserve ? "- Preserved" : ""}`
+                                    ].add("Read Only")
                                 }
                             } else {
                                 roles[role][field.collection][
