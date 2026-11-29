@@ -49,8 +49,10 @@ export const updateRecordAccessControl = (
     if (
         currentUserId &&
         collectionSchema.softDelete &&
-        finalRecord[collectionSchema.softDelete.archivedField] !==
-            originalRecord[collectionSchema.softDelete.archivedField] &&
+        (finalRecord[collectionSchema.softDelete.archivedField] !==
+            originalRecord[collectionSchema.softDelete.archivedField] ||
+            finalRecord[collectionSchema.softDelete.timestampField]?.valueOf() !==
+                originalRecord[collectionSchema.softDelete.timestampField]?.valueOf()) &&
         // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
         !collectionAccess("Delete", collectionPermissions!)
     ) {

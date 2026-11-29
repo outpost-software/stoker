@@ -68,6 +68,9 @@ export const deleteTrash = (
                                 continue;
                             }
                             const record = doc.data() as StokerRecord;
+                            if (record[softDelete.archivedField] !== true) {
+                                continue;
+                            }
                             await deleteRecord(
                                 record.Collection_Path,
                                 record.id,
