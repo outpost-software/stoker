@@ -648,7 +648,9 @@ export const subscribeMany = async (
     if (options?.multipleQueries) {
         const mutipleRefs = []
         for (const constraint of options.multipleQueries) {
-            mutipleRefs.push(query(constraintRefs[0], ...constraint))
+            for (const constraintRef of constraintRefs) {
+                mutipleRefs.push(query(constraintRef, ...constraint))
+            }
         }
         allRefs = mutipleRefs
     } else {
