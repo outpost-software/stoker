@@ -309,7 +309,7 @@ const getFieldSchema = (field: CollectionField, customization?: CollectionCustom
                     .object(
                         {
                             Signature: z.string().startsWith("data:image/png;base64,", "Must be a valid signature"),
-                            Signed_At: isServerTimestamp().optional(),
+                            Signed_At: z.union([isServerTimestamp(), isTimestamp()]).optional(),
                             Signed_By: z.union([z.string().length(28), z.literal("System")]).optional(),
                         },
                         { message: "Must be signed" },
