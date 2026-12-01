@@ -1,5 +1,17 @@
 # @stoker-platform/cli
 
+## 0.5.196
+
+### Patch Changes
+
+- feat: reload dev assets on functions directory change
+- feat: add Map subfields
+- fix: add missing read only value in security report
+- Updated dependencies
+    - @stoker-platform/node-client@0.5.120
+    - @stoker-platform/types@0.5.85
+    - @stoker-platform/utils@0.5.105
+
 ## 0.5.195
 
 ### Patch Changes

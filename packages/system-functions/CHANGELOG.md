@@ -1,5 +1,15 @@
 # @stoker-platform/system-functions
 
+## 0.5.143
+
+### Patch Changes
+
+- fix: improve soft delete
+- Updated dependencies
+    - @stoker-platform/node-client@0.5.120
+    - @stoker-platform/types@0.5.85
+    - @stoker-platform/utils@0.5.105
+
 ## 0.5.142
 
 ### Patch Changes

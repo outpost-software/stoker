@@ -1,5 +1,15 @@
 # @stoker-platform/web-client
 
+## 0.5.123
+
+### Patch Changes
+
+- perf: improve record Save performance
+- fix: prevent queries from being dropped during search
+- Updated dependencies
+    - @stoker-platform/types@0.5.85
+    - @stoker-platform/utils@0.5.105
+
 ## 0.5.122
 
 ### Patch Changes

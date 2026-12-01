@@ -1,5 +1,15 @@
 # @stoker-platform/web-app
 
+## 0.5.272
+
+### Patch Changes
+
+- feat: add Map subfields
+- Updated dependencies
+    - @stoker-platform/node-client@0.5.120
+    - @stoker-platform/utils@0.5.105
+    - @stoker-platform/web-client@0.5.123
+
 ## 0.5.271
 
 ### Patch Changes

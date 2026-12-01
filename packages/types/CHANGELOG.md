@@ -1,5 +1,11 @@
 # @stoker-platform/types
 
+## 0.5.85
+
+### Patch Changes
+
+- feat: add Map subfields
+
 ## 0.5.84
 
 ### Patch Changes

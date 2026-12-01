@@ -1,5 +1,15 @@
 # @stoker-platform/utils
 
+## 0.5.105
+
+### Patch Changes
+
+- feat: add Map subfields
+- fix: improve soft delete
+- fix: accept regular timestamp for signature Signed_At
+- Updated dependencies
+    - @stoker-platform/types@0.5.85
+
 ## 0.5.104
 
 ### Patch Changes
