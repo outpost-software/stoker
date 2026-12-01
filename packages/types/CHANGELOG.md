@@ -1,5 +1,11 @@
 # @stoker-platform/types
 
+## 0.5.86
+
+### Patch Changes
+
+- feat: add aggregate option to charts
+
 ## 0.5.85
 
 ### Patch Changes

@@ -1447,6 +1447,7 @@ export function List({
                 } else if (metric.type === "area") {
                     if (metric.metricField1) {
                         const chartData: MetricValue = []
+                        const counts = new Map<string, { metric1: number; metric2: number }>()
                         searchList.forEach((record: StokerRecord) => {
                             if (!record[metric.dateField] || !metric.metricField1) return
                             const date = DateTime.fromJSDate((record[metric.dateField] as Timestamp).toDate(), {
@@ -1461,6 +1462,10 @@ export function List({
                                 metric2 = record[metric.metricField2]
                             }
                             if (date && (metric1 || metric2)) {
+                                const count = counts.get(date) || { metric1: 0, metric2: 0 }
+                                if (typeof metric1 === "number") count.metric1++
+                                if (metric2) count.metric2++
+                                counts.set(date, count)
                                 const existingInterval = chartData.find((item) => item.date === date)
                                 if (existingInterval) {
                                     existingInterval.metric1 += metric1
@@ -1472,6 +1477,15 @@ export function List({
                                 }
                             }
                         })
+                        if (metric.aggregate === "average") {
+                            chartData.forEach((item) => {
+                                const count = counts.get(item.date)
+                                if (!count) return
+                                if (count.metric1) item.metric1 = item.metric1 / count.metric1
+                                if (count.metric2 && item.metric2 !== undefined)
+                                    item.metric2 = item.metric2 / count.metric2
+                            })
+                        }
                         chartData.sort((a, b) => {
                             if (a.date < b.date) return -1
                             if (a.date > b.date) return 1

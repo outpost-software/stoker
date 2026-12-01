@@ -297,6 +297,7 @@ type DashboardChart = {
     roles?: string[]
     title?: string
     constraints?: [string, WhereFilterOp, unknown][]
+    aggregate?: "sum" | "average"
     interval?: "day" | "month" | "year"
     numberOfIntervals?: number
     animate?: boolean

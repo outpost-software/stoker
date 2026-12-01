@@ -1,5 +1,14 @@
 # @stoker-platform/web-app
 
+## 0.5.273
+
+### Patch Changes
+
+- feat: add aggregate option to charts
+- @stoker-platform/node-client@0.5.121
+    - @stoker-platform/utils@0.5.106
+    - @stoker-platform/web-client@0.5.124
+
 ## 0.5.272
 
 ### Patch Changes

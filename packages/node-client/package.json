@@ -1,6 +1,6 @@
 {
     "name": "@stoker-platform/node-client",
-    "version": "0.5.120",
+    "version": "0.5.121",
     "type": "module",
     "license": "SEE LICENSE IN LICENSE.md",
     "files": [
@@ -24,8 +24,8 @@
     },
     "dependencies": {
         "@google-cloud/storage": "^8.0.1",
-        "@stoker-platform/types": "0.5.85",
-        "@stoker-platform/utils": "0.5.105",
+        "@stoker-platform/types": "0.5.86",
+        "@stoker-platform/utils": "0.5.106",
         "@types/luxon": "^3.7.4",
         "cross-spawn": "^7.0.6",
         "lodash": "^4.18.1",

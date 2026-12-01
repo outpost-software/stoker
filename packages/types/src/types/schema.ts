@@ -979,6 +979,8 @@ export interface Chart {
     metricField1?: string
     /** Optional second metric field */
     metricField2?: string
+    /** How to combine metric values within each day. Defaults to "sum" */
+    aggregate?: "sum" | "average"
     /** Default chart date range */
     defaultRange: "90d" | "30d" | "7d"
     /** Limit which user roles can view the chart */

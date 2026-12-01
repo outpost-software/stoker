@@ -230,6 +230,8 @@ export interface DashboardChart {
     title?: string
     /** Firestore constraints to apply to the chart query */
     constraints?: [string, WhereFilterOp, unknown][]
+    /** How to combine metric values within each interval. Defaults to "sum" */
+    aggregate?: "sum" | "average"
     /** The interval to group points by */
     interval?: "day" | "month" | "year"
     /** The number of intervals to display */

@@ -122,6 +122,13 @@ export const DashboardChart = ({ chart, title, collection }: DashboardChartProps
             }
         }
         const offset = chart.offset || 0
+        const counts = new Map<string, { metric1: number; metric2: number }>()
+        const addCount = (date: string, metric1: unknown, metric2: unknown) => {
+            const count = counts.get(date) || { metric1: 0, metric2: 0 }
+            if (typeof metric1 === "number") count.metric1++
+            if (metric2) count.metric2++
+            counts.set(date, count)
+        }
         if (chart.formula1) {
             results?.forEach((record: StokerRecord) => {
                 if (!record[chart.dateField] || !chart.formula1) return
@@ -137,6 +144,7 @@ export const DashboardChart = ({ chart, title, collection }: DashboardChartProps
                     metric2 = chart.formula2(record)
                 }
                 if (date && (metric1 || metric2)) {
+                    addCount(date, metric1, metric2)
                     const existingInterval = chartData.find((item) => item.date === date)
                     if (existingInterval) {
                         existingInterval.metric1 += metric1
@@ -168,6 +176,7 @@ export const DashboardChart = ({ chart, title, collection }: DashboardChartProps
                     metric2 = record[chart.metricField2]
                 }
                 if (date && (metric1 || metric2)) {
+                    addCount(date, metric1, metric2)
                     const existingInterval = chartData.find((item) => item.date === date)
                     if (existingInterval) {
                         existingInterval.metric1 += metric1
@@ -212,6 +221,15 @@ export const DashboardChart = ({ chart, title, collection }: DashboardChartProps
                 if (a.date < b.date) return -1
                 if (a.date > b.date) return 1
                 return 0
+            })
+        }
+
+        if (chart.aggregate === "average") {
+            chartData.forEach((item) => {
+                const count = counts.get(item.date)
+                if (!count) return
+                if (count.metric1) item.metric1 = item.metric1 / count.metric1
+                if (count.metric2 && item.metric2 !== undefined) item.metric2 = item.metric2 / count.metric2
             })
         }
 

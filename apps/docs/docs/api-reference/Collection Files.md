@@ -2405,6 +2405,7 @@ type Chart = {
     dateField: string
     metricField1?: string
     metricField2?: string
+    aggregate?: "sum" | "average"
     title?: string
     roles?: string[]
     defaultRange: "90d" | "30d" | "7d"
@@ -2443,6 +2444,7 @@ For "custom" metrics, use the formula method to calculate the value to display.
 | `dateField` | `string` | The date field used to group points. |
 | `metricField1` | `string` | First metric field. |
 | `metricField2` | `string` | Optional second metric field. |
+| `aggregate` | `"sum" \| "average"` | How to combine metric values within each day. Defaults to `"sum"`. |
 | `title` | `string` | Title shown above the chart. |
 | `roles` | `string[]` | Limit which user roles can view the chart. |
 | `defaultRange` | `"90d" \| "30d" \| "7d"` | Default chart date range. |
