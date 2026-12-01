@@ -1125,6 +1125,53 @@ Set the maximum length for this field.
 
 `"Map"`
 
+#### fields
+
+`MapFieldEntry[] | ((record?: StokerRecord) => MapFieldEntry[])`
+
+```ts
+type MapFieldEntry = MapSubField | CustomField
+type MapSubField = BooleanField | StringField | NumberField | TimestampField
+```
+
+Show sub-fields on the form page and save their values inside the map.
+
+Example:
+
+```ts
+{
+    name: "Assessment",
+    type: "Map",
+    fields: [
+        { component: Heading, props: { title: "Main" } },
+        { name: "Condition", type: "String", values: ["Good", "Poor"], admin: { buttonGroup: true } },
+        { name: "Comments", type: "String", maxlength: 500, admin: { textarea: true } },
+        { name: "Follow_Up", type: "Boolean", admin: { label: "Follow Up" } },
+    ],
+}
+```
+
+The values are saved to the record as:
+
+`{ Assessment: { Condition: "Good", Comments: "Great Work", Follow_Up: false } }`.
+
+Each entry is one of the following:
+
+- A Boolean, String, Number or Timestamp field, shown with its usual input.
+- A custom component, e.g. a heading. This takes the same `component`, `props` and `condition` properties as [`customFields`](#customfields). The component is shown in the position it appears in the array (`position` is ignored).
+
+Provide a function to set the sub-fields dynamically. The sub-fields can change as the user fills in the form:
+
+```ts
+fields: (record) => (record?.Type === "Kitchen" ? kitchenFields : officeFields)
+```
+
+Sub-field `admin` options can be functions, but cannot return a Promise.
+
+:::warning
+Sub-fields only exist on the form page. They are not validated by Firestore Security Rules or on the server, so validate them in a [`preValidate`](#prevalidate) hook if required. They can't be used for access control, filtering or sorting.
+:::
+
 ### Relational Field Properties
 
 :::warning

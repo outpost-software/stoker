@@ -227,6 +227,7 @@ export const generateSchema = async (includeComputedFields: boolean = false, isT
             for (const field of persistSchema.fields) {
                 delete field.custom
                 delete field.admin
+                if (field.type === "Map") delete field.fields
             }
             newSchema.collections[collection.split(".")[0]] = persistSchema
         }

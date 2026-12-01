@@ -17,6 +17,7 @@ import {
     roleHasOperationAccess,
     tryFunction,
     getFieldCustomization,
+    isMapSubField,
 } from "@stoker-platform/utils"
 import { generateSchema } from "../deploy/schema/generateSchema.js"
 import {
@@ -47,6 +48,10 @@ import {
 import { getCustomizationFiles } from "@stoker-platform/node-client"
 import { join } from "path"
 import { pathToFileURL } from "url"
+
+const fieldNameRegex = /^[a-zA-Z_][a-zA-Z0-9_]*$/
+const subFieldNameRegex = /^(?!\d+$)[a-zA-Z0-9_]+$/
+const reservedFieldNameRegex = /^__.*__$/
 
 const lintFieldAccessCondition = (
     condition: FieldAccessCondition,
@@ -1922,9 +1927,11 @@ export const lintSchema = async (noLog = false) => {
                     `Invalid field name: ${name}. Must be a valid Firestore field name - less than 1,500 bytes.`,
                 )
             }
-            const simpleRegex = /^[a-zA-Z_][a-zA-Z0-9_]*$/
-            if (!simpleRegex.test(name)) {
+            if (!fieldNameRegex.test(name)) {
                 errors.push(`Invalid field name: ${name}. Must be a simple Firestore field name.`)
+            }
+            if (reservedFieldNameRegex.test(name)) {
+                errors.push(`Invalid field name: ${name}. Names that start and end with __ are reserved by Firestore.`)
             }
             const regex = /^[^.[\]*`]+$/
             if (!regex.test(name)) {
@@ -2090,6 +2097,51 @@ export const lintSchema = async (noLog = false) => {
                     errors.push(
                         `Collection ${collectionName} field ${name} cannot be both a signature field and a rich text field`,
                     )
+                }
+            }
+
+            if (fieldCustomization?.fields) {
+                if (type !== "Map") {
+                    errors.push(`Collection ${collectionName} field ${name} has sub-fields but is not a Map field`)
+                }
+                const richText = await tryPromise(fieldCustomization.admin?.richText)
+                const signature = await tryPromise(fieldCustomization.admin?.signature)
+                if (richText || signature) {
+                    errors.push(
+                        `Collection ${collectionName} field ${name} cannot have sub-fields and also be a rich text or signature field`,
+                    )
+                }
+                if (Array.isArray(fieldCustomization.fields)) {
+                    const subFieldNames = new Set<string>()
+                    for (const subField of fieldCustomization.fields) {
+                        if (!isMapSubField(subField)) continue
+                        if (!["Boolean", "String", "Number", "Timestamp"].includes(subField.type)) {
+                            errors.push(
+                                `Collection ${collectionName} field ${name} has a sub-field ${subField.name} with an invalid type ${subField.type}. Sub-fields must be Boolean, String, Number or Timestamp fields`,
+                            )
+                        }
+                        if (!subFieldNameRegex.test(subField.name)) {
+                            errors.push(
+                                `Collection ${collectionName} field ${name} has an invalid sub-field name: ${subField.name}. Must only contain letters, numbers and underscores, and must not be a number`,
+                            )
+                        }
+                        if (reservedFieldNameRegex.test(subField.name)) {
+                            errors.push(
+                                `Collection ${collectionName} field ${name} has an invalid sub-field name: ${subField.name}. Names that start and end with __ are reserved by Firestore`,
+                            )
+                        }
+                        if (new TextEncoder().encode(subField.name).length > 1500) {
+                            errors.push(
+                                `Collection ${collectionName} field ${name} has an invalid sub-field name: ${subField.name}. Must be less than 1,500 bytes`,
+                            )
+                        }
+                        if (subFieldNames.has(subField.name)) {
+                            errors.push(
+                                `Collection ${collectionName} field ${name} has more than one sub-field named ${subField.name}`,
+                            )
+                        }
+                        subFieldNames.add(subField.name)
+                    }
                 }
             }
 

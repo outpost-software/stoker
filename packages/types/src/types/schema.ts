@@ -1764,8 +1764,15 @@ export interface ArrayField extends StandardField {
     /** Set the maximum length for this field */
     maxlength?: number
 }
+/** A field stored inside a Map field. Sub-fields are limited to plain value types */
+export type MapSubField = BooleanField | StringField | NumberField | TimestampField
+/** An entry in a Map field's `fields`. Either a sub-field, or a custom component */
+export type MapFieldEntry = MapSubField | CustomField
+
 export interface MapField extends StandardField {
     type: "Map"
+    /** Sub-fields shown on the form and saved inside the map. Provide a function to set the sub-fields dynamically */
+    fields?: MapFieldEntry[] | ((record?: StokerRecord) => MapFieldEntry[])
 }
 export interface RelationField extends StandardField {
     type: "OneToOne" | "OneToMany" | "ManyToOne" | "ManyToMany"
@@ -1849,6 +1856,7 @@ export interface CollectionCustomization {
         custom?: FieldCustom
         admin?: FieldAdmin
         formula?: (record: StokerRecord) => string | number
+        fields?: MapField["fields"]
     }[]
 }
 

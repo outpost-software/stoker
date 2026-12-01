@@ -68,7 +68,14 @@ export { getLowercaseFields } from "./operations/getLowercaseFields.js"
 export { addInitialValues } from "./operations/addInitialValues.js"
 export { getExtendedSchema } from "./operations/getExtendedSchema.js"
 export { getZodSchema as getSchema } from "./operations/getZodSchema.js"
-export { getInputSchema } from "./operations/getInputSchema.js"
+export { getInputSchema, getMapSubFieldErrors } from "./operations/getInputSchema.js"
+export {
+    getMapFieldEntries,
+    getMapSubFieldCustomization,
+    getMapSubFields,
+    hasMapSubFields,
+    isMapSubField,
+} from "./schema/getMapSubFields.js"
 export { validateRecord } from "./operations/validateRecord.js"
 export { validateDocumentSize } from "./operations/validateDocumentSize.js"
 export { prepareDenormalized as addDenormalized } from "./operations/prepareDenormalized.js"

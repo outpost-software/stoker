@@ -23,7 +23,7 @@ export const getCustomization = (
         for (const field of collectionFile.fields) {
             for (const key in field) {
                 // eslint-disable-next-line security/detect-object-injection
-                if (!(key === "custom" || key === "admin" || key === "name" || key === "formula"))
+                if (!(key === "custom" || key === "admin" || key === "name" || key === "formula" || key === "fields"))
                     delete field[key as keyof CollectionCustomization["fields"][0]]
             }
         }

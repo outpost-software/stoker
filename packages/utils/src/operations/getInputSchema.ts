@@ -5,9 +5,11 @@ import {
     CollectionSchema,
     CollectionsSchema,
     RelationField,
+    StokerRecord,
 } from "@stoker-platform/types"
 import { z } from "zod"
 import { isRelationField } from "../schema/isRelationField.js"
+import { getMapSubFieldCustomization, getMapSubFields, hasMapSubFields } from "../schema/getMapSubFields.js"
 import { tryFunction } from "../getConfigValue.js"
 import { getField } from "../schema/getField.js"
 import { DateTime } from "luxon"
@@ -450,6 +452,34 @@ export const getInputSchema = (
     } else {
         return record.strict()
     }
+}
+
+export const getMapSubFieldErrors = (
+    collection: CollectionSchema,
+    customization: CollectionCustomization,
+    record: Partial<StokerRecord>,
+    operation?: "create" | "update",
+) => {
+    const errors: { path: [string, string]; message: string }[] = []
+    for (const field of collection.fields) {
+        if (!hasMapSubFields(field, customization)) continue
+        const fieldCustomization = getFieldCustomization(field, customization)
+        if (tryFunction(fieldCustomization.admin?.condition?.form, [operation, record]) === false) continue
+        const subFields = getMapSubFields(field, customization, record, operation) || []
+        const values = record[field.name] || {}
+        for (const subField of subFields) {
+            let value = values[subField.name]
+            if (value === null || value === "") value = undefined
+            const result = getFieldSchema(subField, getMapSubFieldCustomization(subField))?.safeParse(value)
+            if (result && !result.success) {
+                errors.push({
+                    path: [field.name, subField.name],
+                    message: result.error.issues[0]?.message || "Must be a valid value",
+                })
+            }
+        }
+    }
+    return errors
 }
 
 /* eslint-enable @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */

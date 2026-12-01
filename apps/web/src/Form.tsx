@@ -22,6 +22,7 @@ import {
     StorageItem,
     FormList,
     SystemField,
+    MapSubField,
 } from "@stoker-platform/types"
 import {
     getCachedConfigValue,
@@ -32,6 +33,12 @@ import {
     systemFields,
     tryFunction,
     getInputSchema,
+    getMapFieldEntries,
+    getMapSubFieldCustomization,
+    getMapSubFieldErrors,
+    getMapSubFields,
+    hasMapSubFields,
+    isMapSubField,
     getField,
     privateFieldAccess,
     restrictCreateAccess,
@@ -64,6 +71,7 @@ import {
 import {
     createElement,
     forwardRef,
+    memo,
     startTransition,
     useCallback,
     useEffect,
@@ -203,6 +211,7 @@ interface FormLabelWithIconProps {
     form: UseFormReturn
     prevState?: Partial<StokerRecord>
     readOnly?: boolean
+    subField?: MapSubField
 }
 
 const FormLabelWithIcon = ({
@@ -215,9 +224,10 @@ const FormLabelWithIcon = ({
     form,
     prevState,
     readOnly,
+    subField,
 }: FormLabelWithIconProps) => {
     const customization = useCollectionConfigModule(collection.labels.collection)
-    const fieldCustomization = getFieldCustomization(field, customization)
+    const fieldCustomization = subField ?? getFieldCustomization(field, customization)
 
     const displayLabel = label || field.name
 
@@ -304,6 +314,7 @@ interface FieldProps {
     enqueueImageForCreate?: (fieldName: string, file: File) => void
     uploadImageForUpdate?: (fieldName: string, file: File) => Promise<void>
     prevState?: Partial<StokerRecord>
+    subField?: MapSubField
 }
 
 interface CustomFieldProps {
@@ -456,7 +467,9 @@ const RecordFormField = (props: FieldProps) => {
         )
     }, [collection, permissions])
 
-    if (field.type === "Map" && !isRichText && !isSignature) return null
+    const hasSubFields = !isRichText && !isSignature && hasMapSubFields(field, customizationFile)
+
+    if (field.type === "Map" && !isRichText && !isSignature && !hasSubFields) return null
 
     if (!label || !condition || (collection.auth && field.name === "User_ID")) {
         return null
@@ -494,6 +507,11 @@ const RecordFormField = (props: FieldProps) => {
                 (collection.auth && field.name === "Role" && record?.User_ID) ||
                 !hasUpdateAccess ||
                 isUpdateDisabled))
+
+    if (hasSubFields) {
+        if (operation === "update-many") return null
+        return <MapSubFields {...props} readOnly={isReadOnly} />
+    }
 
     if (isReadOnly && !isRichText && !isLocation) {
         if (field.type === "Computed" && tryFunction(customization.admin?.asRichText)) {
@@ -646,9 +664,10 @@ function StringField({
     isTime,
     icon,
     prevState,
+    subField,
 }: FieldProps & { isTextarea?: boolean; isRadio?: boolean; isButtonGroup?: boolean; isTime?: boolean }) {
     const customization = useCollectionConfigModule(collection.labels.collection)
-    const fieldCustomization = getFieldCustomization(field, customization)
+    const fieldCustomization = subField ?? getFieldCustomization(field, customization)
     if ((field as StringFieldType).values) {
         if (isRadio) {
             return (
@@ -670,6 +689,7 @@ function StringField({
                                 collection={collection}
                                 label={label}
                                 field={field}
+                                subField={subField}
                                 operation={operation}
                                 icon={icon}
                                 form={form}
@@ -732,6 +752,7 @@ function StringField({
                                 collection={collection}
                                 label={label}
                                 field={field}
+                                subField={subField}
                                 operation={operation}
                                 icon={icon}
                                 form={form}
@@ -792,6 +813,7 @@ function StringField({
                             collection={collection}
                             label={label}
                             field={field}
+                            subField={subField}
                             operation={operation}
                             icon={icon}
                             form={form}
@@ -842,6 +864,7 @@ function StringField({
                         collection={collection}
                         label={label}
                         field={field}
+                        subField={subField}
                         operation={operation}
                         icon={icon}
                         form={form}
@@ -1129,12 +1152,13 @@ function NumberField({
     isSlider,
     icon,
     prevState,
+    subField,
 }: FieldProps & { isSlider?: boolean }) {
     const customization = useCollectionConfigModule(collection.labels.collection)
     if ("autoIncrement" in field && field.autoIncrement) {
         return null
     }
-    const fieldCustomization = getFieldCustomization(field, customization)
+    const fieldCustomization = subField ?? getFieldCustomization(field, customization)
     if ((field as NumberFieldType).values) {
         return (
             <FormField
@@ -1155,6 +1179,7 @@ function NumberField({
                             collection={collection}
                             label={label}
                             field={field}
+                            subField={subField}
                             operation={operation}
                             icon={icon}
                             form={form}
@@ -1211,6 +1236,7 @@ function NumberField({
                             collection={collection}
                             label={label}
                             field={field}
+                            subField={subField}
                             operation={operation}
                             icon={icon}
                             form={form}
@@ -1257,6 +1283,7 @@ function NumberField({
                         collection={collection}
                         label={label}
                         field={field}
+                        subField={subField}
                         operation={operation}
                         icon={icon}
                         form={form}
@@ -1295,6 +1322,7 @@ function BooleanField({
     isDisabled,
     icon,
     prevState,
+    subField,
 }: FieldProps & { isSwitch?: boolean }) {
     return (
         <FormField
@@ -1308,6 +1336,7 @@ function BooleanField({
                             collection={collection}
                             label={label}
                             field={field}
+                            subField={subField}
                             operation={operation}
                             icon={icon}
                             className="text-sm font-normal relative bottom-1"
@@ -1356,6 +1385,7 @@ function TimestampField({
     isMonth,
     icon,
     prevState,
+    subField,
 }: FieldProps & { isTime?: boolean; isMonth?: boolean }) {
     const [open, setOpen] = useState(false)
     const globalConfig = getGlobalConfigModule()
@@ -1386,6 +1416,7 @@ function TimestampField({
                                 collection={collection}
                                 label={label}
                                 field={field}
+                                subField={subField}
                                 operation={operation}
                                 icon={icon}
                                 form={form}
@@ -1435,6 +1466,7 @@ function TimestampField({
                                 collection={collection}
                                 label={label}
                                 field={field}
+                                subField={subField}
                                 operation={operation}
                                 icon={icon}
                                 form={form}
@@ -1559,6 +1591,7 @@ function TimestampField({
                                 collection={collection}
                                 label={label}
                                 field={field}
+                                subField={subField}
                                 operation={operation}
                                 icon={icon}
                                 form={form}
@@ -1978,6 +2011,188 @@ function MapField({
         )
     }
     return null
+}
+
+interface MapSubFieldProps extends FieldProps {
+    subField: MapSubField
+}
+
+const getSubFieldOption = (option: unknown, args?: unknown[]) => {
+    const value = tryFunction(option, args)
+    return value instanceof Promise ? undefined : value
+}
+
+function MapSubFieldValue({
+    form,
+    collection,
+    field,
+    subField,
+    label,
+    description,
+    icon,
+    prevState,
+}: MapSubFieldProps) {
+    const [connectionStatus] = useConnection()
+    const mapName = field.name.slice(0, field.name.indexOf("."))
+    const values = (form.getValues(mapName) || {}) as StokerRecord
+    return (
+        <FormItem data-testid={`field-${field.name}`}>
+            <FormLabelWithIcon
+                collection={collection}
+                label={label}
+                field={field}
+                subField={subField}
+                operation="update"
+                icon={icon}
+                form={form}
+                prevState={prevState}
+                readOnly
+            />
+            <FormControl>
+                <div className="whitespace-pre-line">
+                    {getFormattedFieldValue(
+                        getMapSubFieldCustomization(subField),
+                        subField,
+                        values,
+                        connectionStatus,
+                        undefined,
+                        undefined,
+                        true,
+                    )}
+                </div>
+            </FormControl>
+            {description && <FormDescription>{description}</FormDescription>}
+        </FormItem>
+    )
+}
+
+const MapSubFieldInput = memo(
+    function MapSubFieldInput(props: MapSubFieldProps) {
+        const { subField, form, operation, record, readOnly } = props
+        const admin = subField.admin
+        const values = { ...(form.getValues() as StokerRecord), id: record?.id } as StokerRecord
+
+        const label: string = getSubFieldOption(admin?.label, [values]) || subField.name
+        const showDescription =
+            !admin?.description?.condition || !!getSubFieldOption(admin.description.condition, [record])
+        const description: string | undefined = showDescription
+            ? getSubFieldOption(admin?.description?.message, [record])
+            : undefined
+        const icon: FormFieldIcon | undefined = getSubFieldOption(admin?.icon)
+        const fieldProps = { ...props, label, description, icon }
+
+        if (readOnly || getSubFieldOption(admin?.readOnly, [operation, values])) {
+            return <MapSubFieldValue {...fieldProps} />
+        }
+
+        switch (subField.type) {
+            case "String":
+                return (
+                    <StringField
+                        {...fieldProps}
+                        isTextarea={!!getSubFieldOption(admin?.textarea)}
+                        isRadio={!!getSubFieldOption(admin?.radio)}
+                        isButtonGroup={!!getSubFieldOption(admin?.buttonGroup)}
+                        isTime={!!getSubFieldOption(admin?.time)}
+                    />
+                )
+            case "Number":
+                return <NumberField {...fieldProps} isSlider={!!getSubFieldOption(admin?.slider)} />
+            case "Boolean":
+                return <BooleanField {...fieldProps} isSwitch={!!getSubFieldOption(admin?.switch)} />
+            case "Timestamp":
+                return (
+                    <TimestampField
+                        {...fieldProps}
+                        isTime={!!getSubFieldOption(admin?.time)}
+                        isMonth={!!getSubFieldOption(admin?.month)}
+                    />
+                )
+            default:
+                return null
+        }
+    },
+    (previous, next) => {
+        const keys = new Set([...Object.keys(previous), ...Object.keys(next)]) as Set<keyof MapSubFieldProps>
+        for (const key of keys) {
+            // eslint-disable-next-line security/detect-object-injection
+            const [previousValue, nextValue] = [previous[key], next[key]]
+            const unchanged =
+                key === "field" || key === "subField" ? isEqual(previousValue, nextValue) : previousValue === nextValue
+            if (!unchanged) return false
+        }
+        return true
+    },
+)
+
+function MapSubFields({
+    form,
+    collection,
+    field,
+    operation,
+    record,
+    readOnly,
+    isDisabled,
+    isUpdateDisabled,
+    prevState,
+    formResetKey,
+    setIsFormReady,
+    setFieldsInitialized,
+}: FieldProps) {
+    const customization = useCollectionConfigModule(collection.labels.collection)
+    const formFields = useRef(new WeakMap<MapSubField, CollectionField>())
+
+    const values = { ...(form.getValues() as StokerRecord), id: record?.id } as StokerRecord
+    const entries = getMapFieldEntries(field, customization, values, operation) || []
+    const mapValues = values[field.name] || {}
+
+    return (
+        <>
+            {entries.map((entry, index) => {
+                if (!isMapSubField(entry)) {
+                    if (!entry.component) return null
+                    const CustomComponent = entry.component as React.FC<CustomFieldProps & Record<string, unknown>>
+                    return (
+                        <div key={`custom-field-${index}`}>
+                            <CustomComponent
+                                operation={operation}
+                                form={form}
+                                collection={collection}
+                                record={record}
+                                isDisabled={isDisabled}
+                                isUpdateDisabled={isUpdateDisabled}
+                                formResetKey={formResetKey}
+                                {...entry.props}
+                            />
+                        </div>
+                    )
+                }
+                let formField = formFields.current.get(entry)
+                if (!formField) {
+                    formField = { ...entry, name: `${field.name}.${entry.name}` }
+                    formFields.current.set(entry, formField)
+                }
+                return (
+                    <MapSubFieldInput
+                        key={entry.name}
+                        operation={operation}
+                        form={form}
+                        collection={collection}
+                        field={formField}
+                        subField={entry}
+                        record={record}
+                        value={mapValues[entry.name]}
+                        readOnly={readOnly}
+                        isDisabled={isDisabled}
+                        prevState={prevState}
+                        formResetKey={formResetKey}
+                        setIsFormReady={setIsFormReady}
+                        setFieldsInitialized={setFieldsInitialized}
+                    />
+                )
+            })}
+        </>
+    )
 }
 
 function RelationField({
@@ -2767,7 +2982,7 @@ function RecordForm({
     )
     const schemaResolver = zodResolver(formSchema)
     const form = useForm<z.infer<typeof formSchema>>({
-        resolver: (values, context, options) => {
+        resolver: async (values, context, options) => {
             const submitted = { ...values }
             for (const name of autoIncrementFieldNames) {
                 // eslint-disable-next-line security/detect-object-injection
@@ -2777,7 +2992,22 @@ function RecordForm({
                 // eslint-disable-next-line security/detect-object-injection
                 if (submitted[name] === null) submitted[name] = undefined
             }
-            return schemaResolver(submitted, context, options)
+            const result = await schemaResolver(submitted, context, options)
+            if (operation === "update-many") return result
+
+            const subFieldErrors = getMapSubFieldErrors(collection, customization, submitted, operation)
+            if (subFieldErrors.length === 0) return result
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const errors: Record<string, any> = { ...result.errors }
+            for (const error of subFieldErrors) {
+                const [mapName, subFieldName] = error.path
+                // eslint-disable-next-line security/detect-object-injection
+                const mapErrors = errors[mapName]
+                if (mapErrors?.message) continue
+                // eslint-disable-next-line security/detect-object-injection
+                errors[mapName] = { ...mapErrors, [subFieldName]: { type: "custom", message: error.message } }
+            }
+            return { values: {}, errors }
         },
         defaultValues,
     })
@@ -4326,6 +4556,36 @@ function RecordForm({
                 if (overrideFormRequiredValidation && !hasValue) {
                     setError(`"${label}" is required`)
                     return
+                }
+
+                if (
+                    operation !== "update-many" &&
+                    hasMapSubFields(field, customization) &&
+                    tryFunction(fieldCustomization.admin?.condition?.form, [operation, submittedValues]) !== false
+                ) {
+                    const subFields = getMapSubFields(field, customization, submittedValues, operation) || []
+                    const missingSubFields = subFields.filter((subField) => {
+                        const isRequired = tryFunction(subField.admin?.overrideFormRequiredValidation, [
+                            operation,
+                            submittedValues,
+                            prevState,
+                        ])
+                        const subFieldValue = value?.[subField.name]
+                        return isRequired && [undefined, null, ""].includes(subFieldValue)
+                    })
+                    if (missingSubFields.length > 0) {
+                        for (const subField of missingSubFields) {
+                            form.setError(`${field.name}.${subField.name}`, { type: "required", message: "Required" })
+                        }
+                        const subFieldLabel =
+                            tryFunction(missingSubFields[0].admin?.label, [submittedValues]) || missingSubFields[0].name
+                        setError(
+                            missingSubFields.length === 1
+                                ? `"${subFieldLabel}" is required`
+                                : `"${subFieldLabel}" and ${missingSubFields.length - 1} more required field(s) are missing`,
+                        )
+                        return
+                    }
                 }
 
                 if (operation === "create" && tryFunction(fieldCustomization.admin?.image)) {
