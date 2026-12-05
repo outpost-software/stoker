@@ -1,5 +1,11 @@
 # @stoker-platform/types
 
+## 0.5.87
+
+### Patch Changes
+
+- feat: improve Dashboard charts
+
 ## 0.5.86
 
 ### Patch Changes

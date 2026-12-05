@@ -1,5 +1,12 @@
 # @stoker-platform/utils
 
+## 0.5.107
+
+### Patch Changes
+
+- Updated dependencies
+    - @stoker-platform/types@0.5.87
+
 ## 0.5.106
 
 ### Patch Changes

@@ -1,11 +1,23 @@
 # @stoker-platform/web-app
 
+## 0.5.274
+
+### Patch Changes
+
+- feat: improve Dashboard charts
+- fix: live update field descriptions
+- Updated dependencies
+    - @stoker-platform/node-client@0.5.122
+    - @stoker-platform/utils@0.5.107
+    - @stoker-platform/web-client@0.5.125
+
 ## 0.5.273
 
 ### Patch Changes
 
 - feat: add aggregate option to charts
-- @stoker-platform/node-client@0.5.121
+- Updated dependencies
+    - @stoker-platform/node-client@0.5.121
     - @stoker-platform/utils@0.5.106
     - @stoker-platform/web-client@0.5.124
 
@@ -41,7 +53,8 @@
 
 - feat: improve CSV export column ordering
 - fix: fix stale Board cards issue
-- @stoker-platform/node-client@0.5.118
+- Updated dependencies
+    - @stoker-platform/node-client@0.5.118
     - @stoker-platform/utils@0.5.103
     - @stoker-platform/web-client@0.5.121
 
