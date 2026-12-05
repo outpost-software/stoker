@@ -364,6 +364,7 @@ const RecordFormField = (props: FieldProps) => {
     )
     const [readOnly, setReadOnly] = useState(false)
     const [description, setDescription] = useState("")
+    const descriptionRequest = useRef(0)
     const [isTextarea, setIsTextarea] = useState(false)
     const [isSwitch, setIsSwitch] = useState(false)
     const [isTime, setIsTime] = useState(false)
@@ -397,8 +398,8 @@ const RecordFormField = (props: FieldProps) => {
                 icon,
             ] = await Promise.all([
                 tryFunction(admin?.label, [getFormRecord()]),
-                tryFunction(admin?.description?.message, [record]),
-                tryPromise(admin?.description?.condition, [record]),
+                tryPromise(admin?.description?.message, [getFormRecord()]),
+                tryPromise(admin?.description?.condition, [getFormRecord()]),
                 tryPromise(admin?.textarea),
                 tryPromise(admin?.switch),
                 tryPromise(admin?.time),
@@ -445,6 +446,16 @@ const RecordFormField = (props: FieldProps) => {
         if (typeof admin?.label === "function") {
             const label = admin.label(values) || field.name
             setLabel((prevLabel) => (prevLabel ? label : prevLabel))
+        }
+        if (typeof admin?.description?.message === "function" || typeof admin?.description?.condition === "function") {
+            const request = ++descriptionRequest.current
+            Promise.all([
+                tryPromise(admin.description.message, [values]),
+                tryPromise(admin.description.condition, [values]),
+            ]).then(([description, descriptionCondition]) => {
+                if (request !== descriptionRequest.current) return
+                setDescription(admin.description?.condition && !descriptionCondition ? "" : description)
+            })
         }
         const condition = tryFunction(admin?.condition?.form, [operation, values])
         if (condition === false) {
@@ -2074,9 +2085,9 @@ const MapSubFieldInput = memo(
 
         const label: string = getSubFieldOption(admin?.label, [values]) || subField.name
         const showDescription =
-            !admin?.description?.condition || !!getSubFieldOption(admin.description.condition, [record])
+            !admin?.description?.condition || !!getSubFieldOption(admin.description.condition, [values])
         const description: string | undefined = showDescription
-            ? getSubFieldOption(admin?.description?.message, [record])
+            ? getSubFieldOption(admin?.description?.message, [values])
             : undefined
         const icon: FormFieldIcon | undefined = getSubFieldOption(admin?.icon)
         const fieldProps = { ...props, label, description, icon }
