@@ -71,7 +71,7 @@ export const DashboardChart = ({ chart, title, collection }: DashboardChartProps
 
     useEffect(() => {
         debouncedSetIsLoading(true)
-        getData(collectionSchema, constraints, debouncedSetIsLoading, setResults, setUnsubscribe)
+        getData(collectionSchema, constraints, debouncedSetIsLoading, setResults, setUnsubscribe, chart.forceServer)
         return () => {
             unsubscribe?.forEach((unsubscribe) => unsubscribe())
             if (loadingTimeoutRef.current) {
@@ -126,7 +126,7 @@ export const DashboardChart = ({ chart, title, collection }: DashboardChartProps
         const addCount = (date: string, metric1: unknown, metric2: unknown) => {
             const count = counts.get(date) || { metric1: 0, metric2: 0 }
             if (typeof metric1 === "number") count.metric1++
-            if (metric2) count.metric2++
+            if (typeof metric2 === "number") count.metric2++
             counts.set(date, count)
         }
         if (chart.formula1) {
@@ -143,7 +143,7 @@ export const DashboardChart = ({ chart, title, collection }: DashboardChartProps
                 if (chart.formula2) {
                     metric2 = chart.formula2(record)
                 }
-                if (date && (metric1 || metric2)) {
+                if (date && (typeof metric1 === "number" || typeof metric2 === "number")) {
                     addCount(date, metric1, metric2)
                     const existingInterval = chartData.find((item) => item.date === date)
                     if (existingInterval) {
@@ -278,11 +278,17 @@ export const DashboardChart = ({ chart, title, collection }: DashboardChartProps
 
     const currency = tryFunction(chart.currency)
     const formatChartValue = (value: number) => {
+        let formatted: string
         if (currency) {
-            return `${currency}${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+            formatted = `${currency}${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+        } else if (chart.decimal !== undefined) {
+            formatted = value.toLocaleString("en-US", { maximumFractionDigits: chart.decimal })
+        } else {
+            formatted = value.toLocaleString()
         }
-        return value.toLocaleString()
+        return chart.suffix ? `${formatted}${chart.suffix}` : formatted
     }
+    const hasValueFormat = !!currency || chart.decimal !== undefined || !!chart.suffix
 
     const chartConfig = {
         visitors: {
@@ -370,7 +376,7 @@ export const DashboardChart = ({ chart, title, collection }: DashboardChartProps
                                                     }}
                                                     indicator="dot"
                                                     valueFormatter={
-                                                        currency
+                                                        hasValueFormat
                                                             ? (value) => formatChartValue(Number(value))
                                                             : undefined
                                                     }

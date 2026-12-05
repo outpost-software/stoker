@@ -242,6 +242,12 @@ export interface DashboardChart {
     animate?: boolean
     /** Currency symbol to display */
     currency?: string | (() => string)
+    /** Maximum decimal places to display */
+    decimal?: number
+    /** Suffix text, for example units */
+    suffix?: string
+    /** Force chart data to be loaded from the server */
+    forceServer?: boolean
 }
 
 /** Display a reminder (a list of pertinent records) on the Dashboard */

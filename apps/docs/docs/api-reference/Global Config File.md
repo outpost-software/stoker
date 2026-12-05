@@ -277,6 +277,7 @@ type DashboardMetric = {
     suffix?: string
     textSize?: "text-xs" | "text-sm" | "text-base" | "text-lg" | "text-xl" | "text-2xl" | "text-3xl"
     constraints?: [string, WhereFilterOp, unknown][]
+    forceServer?: boolean
 }
 ```
 
@@ -303,6 +304,9 @@ type DashboardChart = {
     animate?: boolean
     offset?: number
     currency?: string | (() => string)
+    decimal?: number
+    suffix?: string
+    forceServer?: boolean
 }
 ```
 
@@ -321,6 +325,8 @@ type DashboardReminder = {
         field: string
         direction: "asc" | "desc"
     }
+    forceServer?: boolean
+    filter?: (record: StokerRecord) => boolean
 }
 ```
 
