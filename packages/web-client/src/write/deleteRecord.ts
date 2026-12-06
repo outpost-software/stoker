@@ -91,7 +91,7 @@ export const deleteRecord = async (
     }
     checkOnline()
 
-    if (isRetrying(recordId)) throw new Error("RECORD_BUSY")
+    if (!retry && isRetrying(recordId)) throw new Error("RECORD_BUSY")
 
     let data: StokerRecord
     try {

@@ -1,5 +1,11 @@
 # @stoker-platform/web-client
 
+## 0.5.126
+
+### Patch Changes
+
+- fix: improve offline write retries
+
 ## 0.5.125
 
 ### Patch Changes

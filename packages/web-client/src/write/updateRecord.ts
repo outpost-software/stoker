@@ -94,7 +94,7 @@ export const updateRecord = async (
     if (!currentUser) throw new Error("NOT_AUTHENTICATED")
     if (!permissions) throw new Error("PERMISSION_DENIED")
 
-    if (isRetrying(recordId)) throw new Error("RECORD_BUSY")
+    if (!retry && isRetrying(recordId)) throw new Error("RECORD_BUSY")
 
     const originalRecord =
         retry?.originalRecord ||

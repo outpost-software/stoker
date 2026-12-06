@@ -33,9 +33,10 @@ export const retryPendingWrites = async (schema: CollectionsSchema, user: User) 
     const versionInfo = getVersionInfo()
     if (versionInfo?.version) {
         for (const doc of writeLogEntries.docs) {
-            retrying[doc.id] ??= 0
             const log = doc.data() as WriteLogEntry
             const { data, operation, docId, collection, Collection_Path, Last_Write_Version } = log
+            // eslint-disable-next-line security/detect-object-injection
+            retrying[docId] ??= 0
 
             await new Promise((resolve) => setTimeout(resolve, 1000))
 
@@ -62,10 +63,10 @@ export const retryPendingWrites = async (schema: CollectionsSchema, user: User) 
                 )
                 continue
             }
-            const retry = localStorage.getItem(`stoker-retry-${docId}`)
+            const retry = localStorage.getItem(`stoker-retry-${doc.id}`)
             if (retry === "done") continue
             if (retry && Date.now() - parseInt(retry) < 10000) continue
-            localStorage.setItem(`stoker-retry-${docId}`, Date.now().toString())
+            localStorage.setItem(`stoker-retry-${doc.id}`, Date.now().toString())
             console.info(`Retrying pending ${operation} operation: ${doc.ref.path}`)
             /* eslint-disable security/detect-object-injection, @typescript-eslint/no-non-null-assertion */
             if (operation === "create") {
@@ -79,7 +80,7 @@ export const retryPendingWrites = async (schema: CollectionsSchema, user: User) 
                     console.error(error)
                 })
                 retrying[docId]--
-                localStorage.setItem(`stoker-retry-${docId}`, "done")
+                localStorage.setItem(`stoker-retry-${doc.id}`, "done")
             }
             if (operation === "update") {
                 const CollectionSchema = schema.collections[collection]
@@ -104,7 +105,7 @@ export const retryPendingWrites = async (schema: CollectionsSchema, user: User) 
                     console.error(error)
                 })
                 retrying[docId]--
-                localStorage.setItem(`stoker-retry-${docId}`, "done")
+                localStorage.setItem(`stoker-retry-${doc.id}`, "done")
             }
             if (operation === "delete") {
                 retrying[docId]++
@@ -123,7 +124,7 @@ export const retryPendingWrites = async (schema: CollectionsSchema, user: User) 
                     console.error(error)
                 })
                 retrying[docId]--
-                localStorage.setItem(`stoker-retry-${docId}`, "done")
+                localStorage.setItem(`stoker-retry-${doc.id}`, "done")
             }
             /* eslint-enable security/detect-object-injection, @typescript-eslint/no-non-null-assertion */
         }
