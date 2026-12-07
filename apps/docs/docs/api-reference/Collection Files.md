@@ -1406,6 +1406,12 @@ Set the position of the field in the list and the form. Defaults to the position
 
 Display a conditional description message under the field in the Admin UI.
 
+#### autoSave
+
+`boolean | ((record?: StokerRecord) => boolean)`
+
+Return `true` to save the record automatically when this field is changed on the update form.
+
 #### live
 
 `boolean`
@@ -1878,6 +1884,12 @@ Disable the edit record form.
 :::warning
 This option only disables editing client side. Do not use it if you need to securely block record updates. Use [`restrictUpdate`](#restrictupdate) or [`operations`](#operations) instead.
 :::
+
+### hideFormFooter
+
+`boolean | ((operation: "create" | "update", record?: StokerRecord) => boolean | Promise<boolean>)`
+
+Hide the footer on the record form, which contains the save, revert and delete buttons.
 
 ### onFormOpen
 

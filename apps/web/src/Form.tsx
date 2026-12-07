@@ -3828,6 +3828,13 @@ function RecordForm({
 
     const originalRecordLoaded = useRef(false)
 
+    const [hideFormFooter, setHideFormFooter] = useState(false)
+
+    useEffect(() => {
+        if (operation === "update-many") return
+        tryPromise(customization.admin?.hideFormFooter, [operation, record]).then((hide) => setHideFormFooter(!!hide))
+    }, [record])
+
     useEffect(() => {
         const load = async () => {
             const disableUpdate = await tryPromise(customization.admin?.disableUpdate, [operation, record])
@@ -4360,6 +4367,11 @@ function RecordForm({
     const onValidFiredRef = useRef(false)
 
     const previous = useRef<StokerRecord | undefined>(undefined)
+    const autoSave = useRef<() => void>(() => {})
+    const autoSaveTimeout = useRef<NodeJS.Timeout>()
+    const serverUpdatedFields = useRef(new Set<string>())
+
+    useEffect(() => () => clearTimeout(autoSaveTimeout.current), [])
 
     useEffect(() => {
         if (!(suppressDraftSaveRef?.current || !isDirty)) {
@@ -4401,6 +4413,23 @@ function RecordForm({
                     }
                 })
             }
+            if (isInitialized && operation === "update" && previous.current) {
+                const values = form.getValues() as StokerRecord
+                const autoSaveField = fields.find(
+                    (field) =>
+                        !serverUpdatedFields.current.has(field.name) &&
+                        !isEqual(values[field.name], previous.current?.[field.name]) &&
+                        !isEqual(values[field.name], prevState[field.name]) &&
+                        !!tryFunction(getFieldCustomization(field, customization).admin?.autoSave, [values]),
+                )
+                if (autoSaveField) {
+                    const isTyped =
+                        autoSaveField.type === "Number" || (autoSaveField.type === "String" && !autoSaveField.values)
+                    clearTimeout(autoSaveTimeout.current)
+                    autoSaveTimeout.current = setTimeout(() => autoSave.current(), isTyped ? 1000 : 0)
+                }
+            }
+            serverUpdatedFields.current.clear()
             previous.current = cloneDeep(form.getValues()) as StokerRecord
         }, 0)
     }, [form.watch()])
@@ -4440,6 +4469,9 @@ function RecordForm({
                     (field.type === "Number" && field.autoIncrement)
                 ) {
                     if (record[field.name] === undefined && !removedOnServer) continue
+                    if (!isEqual(form.getValues(field.name), record[field.name])) {
+                        serverUpdatedFields.current.add(field.name)
+                    }
                     form.setValue(field.name, record[field.name])
                     if (recordLoaded.current) {
                         setPrevState((prev) => ({
@@ -5121,6 +5153,13 @@ function RecordForm({
             onAsyncPreWrite,
         ],
     )
+
+    autoSave.current = () => {
+        if (isUpdateDisabled || isGlobalLoading.has(id)) return
+        form.handleSubmit(handleSubmit, (errors) => {
+            console.error(errors)
+        })()
+    }
 
     const handleDelete = useCallback(async () => {
         if (!formValues) return
@@ -6370,7 +6409,7 @@ function RecordForm({
                         </DialogContent>
                     </Dialog>
 
-                    {isFormReady >= fields.length && (
+                    {isFormReady >= fields.length && !hideFormFooter && (
                         <div className="flex flex-col-reverse md:flex-row gap-2 justify-between">
                             <div className="flex flex-col-reverse md:flex-row gap-2">
                                 {operation === "update" && hasDeleteAccess && (

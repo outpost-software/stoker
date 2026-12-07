@@ -1,5 +1,14 @@
 # @stoker-platform/web-app
 
+## 0.5.276
+
+### Patch Changes
+
+- feat: add autosave feature
+- @stoker-platform/node-client@0.5.123
+    - @stoker-platform/utils@0.5.108
+    - @stoker-platform/web-client@0.5.127
+
 ## 0.5.275
 
 ### Patch Changes

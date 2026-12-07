@@ -1,5 +1,14 @@
 # @stoker-platform/cli
 
+## 0.5.199
+
+### Patch Changes
+
+- Updated dependencies
+    - @stoker-platform/types@0.5.88
+    - @stoker-platform/node-client@0.5.123
+    - @stoker-platform/utils@0.5.108
+
 ## 0.5.198
 
 ### Patch Changes

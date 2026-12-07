@@ -1,5 +1,11 @@
 # @stoker-platform/types
 
+## 0.5.88
+
+### Patch Changes
+
+- feat: add autosave feature
+
 ## 0.5.87
 
 ### Patch Changes

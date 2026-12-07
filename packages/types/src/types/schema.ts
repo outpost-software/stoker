@@ -1279,6 +1279,8 @@ export interface CollectionAdmin {
      * Use `restrictUpdate` or `access.operations` to securely block record updates
      */
     disableUpdate?: boolean | ((operation: "create" | "update", record: StokerRecord) => boolean | Promise<boolean>)
+    /** Hide the footer on the record form, which contains the save, revert and delete buttons */
+    hideFormFooter?: boolean | ((operation: "create" | "update", record?: StokerRecord) => boolean | Promise<boolean>)
     /** Override the heading on the add record form */
     modifyFormHeading?: string | ((operation: "create") => string | undefined)
     /**
@@ -1456,6 +1458,8 @@ export interface FieldAdmin {
     readOnly?: boolean | ((operation?: "create" | "update", record?: StokerRecord) => boolean)
     /** Display a conditional description message under the field in the Admin UI */
     description?: FieldDescription
+    /** Return `true` to save the record automatically when this field is changed on the update form */
+    autoSave?: boolean | ((record?: StokerRecord) => boolean)
     /** Set to `true` on a String field to make it a textarea */
     textarea?: boolean | (() => boolean | Promise<boolean>)
     /** Set to `true` on a String field with `values` to make it a radio group */
