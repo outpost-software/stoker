@@ -1,5 +1,15 @@
 # @stoker-platform/cli
 
+## 0.5.200
+
+### Patch Changes
+
+- feat: allow system fields to be used for sorting
+- Updated dependencies
+    - @stoker-platform/types@0.5.89
+    - @stoker-platform/node-client@0.5.124
+    - @stoker-platform/utils@0.5.109
+
 ## 0.5.199
 
 ### Patch Changes

@@ -1,5 +1,14 @@
 # @stoker-platform/web-test
 
+## 0.5.25
+
+### Patch Changes
+
+- Updated dependencies
+    - @stoker-platform/types@0.5.89
+    - @stoker-platform/node-client@0.5.124
+    - @stoker-platform/utils@0.5.109
+
 ## 0.5.24
 
 ### Patch Changes

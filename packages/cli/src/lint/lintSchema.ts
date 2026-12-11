@@ -796,17 +796,31 @@ export const lintSchema = async (noLog = false) => {
         const defaultSort = (await tryPromise(customization?.admin?.defaultSort).catch(() => undefined)) as
             { field: string; direction: "asc" | "desc" } | undefined
         if (defaultSort) {
+            const directReadRoles = readRoles.filter(
+                (role) => !preloadCache?.roles.includes(role) && !serverReadOnly?.includes(role),
+            )
             const fieldSchema = getField(fields, defaultSort.field)
-            if (!fieldSchema) {
+            if (systemFields.includes(defaultSort.field as SystemField)) {
+                const roleSystemField = roleSystemFields?.find((field) => field.field === defaultSort.field)
+                const { sorting } = roleSystemField || {}
+                const unsortedRoles = directReadRoles.filter(
+                    (role) =>
+                        !roleSystemField ||
+                        (roleSystemField.roles && !roleSystemField.roles.includes(role)) ||
+                        !sorting ||
+                        (typeof sorting === "object" && sorting.roles && !sorting.roles.includes(role)),
+                )
+                if (unsortedRoles.length > 0) {
+                    errors.push(
+                        `Collection ${collectionName} has a default sort field ${defaultSort.field} that is a system field without sorting enabled in roleSystemFields for roles ${unsortedRoles.join(", ")}. Roles that don't use preloadCache or serverReadOnly need sorting enabled.`,
+                    )
+                }
+            } else if (!fieldSchema) {
                 errors.push(
                     `Collection ${collectionName} has a default sort field ${defaultSort.field} that does not exist`,
                 )
             } else {
-                if (
-                    !preloadCache?.roles.every(
-                        (role) => preloadCache?.roles.includes(role) || serverReadOnly?.includes(role),
-                    )
-                ) {
+                if (directReadRoles.length > 0) {
                     if (!(fieldSchema.name === recordTitleField || fieldSchema.sorting)) {
                         errors.push(
                             `Collection ${collectionName} has a default sort field ${defaultSort.field} that must have sorting enabled.`,

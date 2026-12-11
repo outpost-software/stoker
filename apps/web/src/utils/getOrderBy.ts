@@ -1,5 +1,5 @@
 import { CollectionSchema } from "@stoker-platform/types"
-import { getField, isRelationField } from "@stoker-platform/utils"
+import { getField, getSystemFieldsSchema, isRelationField } from "@stoker-platform/utils"
 import { serverReadOnly } from "./serverReadOnly"
 import { preloadCacheEnabled } from "./preloadCacheEnabled"
 
@@ -17,7 +17,8 @@ export const getOrderBy = (
 
     const isServerReadOnly = serverReadOnly(collection)
     const isPreloadCacheEnabled = preloadCacheEnabled(collection)
-    const orderByFieldSchema = getField(fields, order?.field)
+    const systemFields = getSystemFieldsSchema()
+    const orderByFieldSchema = getField(fields.concat(systemFields), order?.field)
     if (isRelationField(orderByFieldSchema) && !(isPreloadCacheEnabled || isServerReadOnly)) {
         const titleField = orderByFieldSchema.titleField
         orderByField = `${orderByFieldSchema.name}_Single.${titleField}_Lowercase`

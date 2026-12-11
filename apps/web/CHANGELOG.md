@@ -1,5 +1,14 @@
 # @stoker-platform/web-app
 
+## 0.5.277
+
+### Patch Changes
+
+- feat: allow system fields to be used for sorting
+- @stoker-platform/node-client@0.5.124
+    - @stoker-platform/utils@0.5.109
+    - @stoker-platform/web-client@0.5.128
+
 ## 0.5.276
 
 ### Patch Changes

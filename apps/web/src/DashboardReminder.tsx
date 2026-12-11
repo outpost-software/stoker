@@ -15,7 +15,13 @@ import { LoadingSpinner } from "./components/ui/loading-spinner"
 import { Button } from "./components/ui/button"
 import { Card, CardContent } from "./components/ui/card"
 import { useConnection } from "./providers/ConnectionProvider"
-import { getField, getFieldCustomization, isRelationField, tryFunction } from "@stoker-platform/utils"
+import {
+    getField,
+    getFieldCustomization,
+    getSystemFieldsSchema,
+    isRelationField,
+    tryFunction,
+} from "@stoker-platform/utils"
 import { getFormattedFieldValue } from "./utils/getFormattedFieldValue"
 import { getSortingValue } from "./utils/getSortingValue"
 
@@ -212,7 +218,8 @@ export const DashboardReminder = ({ reminder, title, collection }: DashboardRemi
                                     results
                                         .sort((a, b) => {
                                             if (!sorting) return 0
-                                            const sortingField = getField(fields, sorting.field)
+                                            const systemFields = getSystemFieldsSchema()
+                                            const sortingField = getField(fields.concat(systemFields), sorting.field)
                                             const valueA = getSortingValue(
                                                 collectionSchema,
                                                 customization,

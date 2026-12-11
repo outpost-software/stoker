@@ -1,5 +1,5 @@
 import { CollectionSchema, StokerRecord } from "@stoker-platform/types"
-import { getField, isRelationField } from "@stoker-platform/utils"
+import { getField, getSystemFieldsSchema, isRelationField } from "@stoker-platform/utils"
 import { getSortingValue } from "./getSortingValue"
 import { getCollectionConfigModule } from "@stoker-platform/web-client"
 
@@ -20,7 +20,8 @@ export const sortList = (
     if (orderByField.includes("_Single.")) {
         orderByFieldName = orderByField.split("_Single.")[0]
     }
-    const orderByFieldSchema = getField(fields, orderByFieldName)
+    const systemFields = getSystemFieldsSchema()
+    const orderByFieldSchema = getField(fields.concat(systemFields), orderByFieldName)
     if (!isRelationField(orderByFieldSchema)) {
         const sortedList = [...list].sort((a, b) => {
             const valueA = getSortingValue(

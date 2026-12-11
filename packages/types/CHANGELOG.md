@@ -1,5 +1,11 @@
 # @stoker-platform/types
 
+## 0.5.89
+
+### Patch Changes
+
+- feat: allow system fields to be used for sorting
+
 ## 0.5.88
 
 ### Patch Changes

@@ -1851,6 +1851,17 @@ export interface RoleSystemField {
     field: string
     /** The roles that can access the field */
     roles?: StokerRole[]
+    /**
+     * Specifies that this field will be used for sorting. Not required if all user roles have
+     * `preloadCache` or `access.serverReadOnly` enabled (sorting is automatic in these cases).
+     * Set to `true` to sort by "asc" and "desc" for all user roles, or provide more granular config
+     */
+    sorting?:
+        | boolean
+        | {
+              direction?: "asc" | "desc"
+              roles?: StokerRole[]
+          }
 }
 
 /** The customization (custom code and Admin UI config) for a collection */
