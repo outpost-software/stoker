@@ -892,6 +892,7 @@ Calculate an initial value for this field when creating the record.
 ```ts
 {
     read?: (permissions: StokerPermissions, user: UserRecord, record?: StokerRecord) => boolean | Promise<boolean>
+    readValue?: (permissions: StokerPermissions, user: UserRecord, record: StokerRecord) => unknown | Promise<unknown>
     create?: (permissions: StokerPermissions, user: UserRecord, record: StokerRecord) => boolean | Promise<boolean>
     update?: (permissions: StokerPermissions, user: UserRecord, record: StokerRecord, originalRecord?: StokerRecord) => boolean | Promise<boolean>
 }
@@ -900,6 +901,8 @@ Calculate an initial value for this field when creating the record.
 Define additional access control using code on the server.
 
 `read` only runs for roles in the collection's [`access.serverReadOnly`](#serverreadonly).
+
+`readValue` also only runs for roles in the collection's [`access.serverReadOnly`](#serverreadonly). Return the value the user receives in place of the stored value. Not available for relation fields.
 
 `create` and `update` are only relevant if `access.serverWriteOnly` is set to `true`.
 

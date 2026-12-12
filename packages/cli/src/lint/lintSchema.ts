@@ -1966,6 +1966,12 @@ export const lintSchema = async (noLog = false) => {
                 errors.push(`Collection ${collectionName} has a field ${name} with both auto increment and decimal set`)
             }
 
+            if (fieldCustomization?.custom?.serverAccess?.readValue && isRelationField(field)) {
+                errors.push(
+                    `Collection ${collectionName} has a relation field ${name} with serverAccess.readValue, which is not available for relation fields`,
+                )
+            }
+
             if (field.restrictCreate && required) {
                 errors.push(
                     `Collection ${collectionName} has a field ${name} with both restrict create and required set`,

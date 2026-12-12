@@ -1,5 +1,15 @@
 # @stoker-platform/cli
 
+## 0.5.201
+
+### Patch Changes
+
+- feat: add readValue option to serverAccess
+- Updated dependencies
+    - @stoker-platform/node-client@0.5.125
+    - @stoker-platform/types@0.5.90
+    - @stoker-platform/utils@0.5.110
+
 ## 0.5.200
 
 ### Patch Changes

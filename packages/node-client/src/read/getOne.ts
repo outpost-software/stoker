@@ -369,6 +369,16 @@ export const getOne = async (path: string[], recordId: string, options?: GetOneO
                     } else {
                         delete docData[field.name]
                     }
+                } else if (
+                    isServerReadOnly &&
+                    fieldCustomization?.custom?.serverAccess?.readValue !== undefined &&
+                    field.name in docData
+                ) {
+                    docData[field.name] = await tryPromise(fieldCustomization.custom.serverAccess.readValue, [
+                        permissions,
+                        latestUser,
+                        docData,
+                    ])
                 }
             }
         }

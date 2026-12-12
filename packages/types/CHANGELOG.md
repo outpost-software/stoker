@@ -1,5 +1,11 @@
 # @stoker-platform/types
 
+## 0.5.90
+
+### Patch Changes
+
+- feat: add readValue option to serverAccess
+
 ## 0.5.89
 
 ### Patch Changes

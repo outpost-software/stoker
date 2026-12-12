@@ -146,7 +146,8 @@ export const securityReport = async () => {
                                             roles[role][field.collection] ||= {}
                                             if (
                                                 dependencyCollection.access.serverReadOnly?.includes(role) &&
-                                                fieldCustomization?.custom?.serverAccess?.read !== undefined
+                                                (fieldCustomization?.custom?.serverAccess?.read !== undefined ||
+                                                    fieldCustomization?.custom?.serverAccess?.readValue !== undefined)
                                             ) {
                                                 if (!roles[role][field.collection][indexField.name]) {
                                                     roles[role][field.collection][indexField.name] = new Set()

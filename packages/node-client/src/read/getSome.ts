@@ -529,6 +529,16 @@ export const getSome = async (path: string[], options?: GetSomeOptions) => {
                             // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
                             delete docs.get(doc.id)![field.name]
                         }
+                    } else if (
+                        isServerReadOnly &&
+                        fieldCustomization?.custom?.serverAccess?.readValue !== undefined &&
+                        field.name in doc
+                    ) {
+                        // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                        docs.get(doc.id)![field.name] = await tryPromise(
+                            fieldCustomization.custom.serverAccess.readValue,
+                            [permissions, latestUser, doc],
+                        )
                     }
                 }
             }

@@ -1393,6 +1393,15 @@ export interface FieldCustom extends Hooks {
      */
     serverAccess?: {
         read?: (permissions: StokerPermissions, user: UserRecord, record?: StokerRecord) => boolean | Promise<boolean>
+        /**
+         * `readValue`runs for roles in `access.serverReadOnly`, and
+         * returns the value the user receives in place of the stored value. Not available for relation fields.
+         */
+        readValue?: (
+            permissions: StokerPermissions,
+            user: UserRecord,
+            record: StokerRecord,
+        ) => unknown | Promise<unknown>
         create?: (permissions: StokerPermissions, user: UserRecord, record: StokerRecord) => boolean | Promise<boolean>
         update?: (
             permissions: StokerPermissions,
