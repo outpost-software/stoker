@@ -1390,10 +1390,23 @@ function Collection({
                 }
             } else if (rangeFilter && !isPreloadCacheEnabled) {
                 let rangeValue = rangeState || rangeFilter.value
+                const defaultRange =
+                    !rangeValue && rangeSelectorState === "range" ? tryFunction(rangeFilter.defaultValue) : undefined
                 if (formList) {
                     rangeValue = JSON.stringify({
                         from: getMinDate(),
                         to: getMaxDate(),
+                    })
+                } else if (defaultRange) {
+                    rangeValue = JSON.stringify({
+                        from: DateTime.fromJSDate(defaultRange.from)
+                            .plus({ days: tryFunction(rangeFilter.startOffsetDays) || 0 })
+                            .plus({ hours: rangeFilter.startOffsetHours || 0 })
+                            .toISO(),
+                        to: DateTime.fromJSDate(defaultRange.to)
+                            .plus({ days: rangeFilter.endOffsetDays || 0 })
+                            .plus({ hours: rangeFilter.endOffsetHours || 0 })
+                            .toISO(),
                     })
                 } else if (!rangeValue) {
                     const now = convertDateToTimezone(new Date())

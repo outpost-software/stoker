@@ -1,5 +1,11 @@
 # @stoker-platform/types
 
+## 0.5.91
+
+### Patch Changes
+
+- feat: allow default range for range picker
+
 ## 0.5.90
 
 ### Patch Changes

@@ -880,6 +880,8 @@ export type RangeFilter = {
         | ("range" | "week" | "month")[]
         | (() => "range" | "week" | "month" | ("range" | "week" | "month")[])
     value?: string
+    /** The default date range for the filter, used when the default selector is "range" */
+    defaultValue?: { from: Date; to: Date } | (() => { from: Date; to: Date } | undefined)
     /** Offset the default start date by this many days */
     startOffsetDays?: number | (() => number)
     /** Offset the default start date by this many hours */

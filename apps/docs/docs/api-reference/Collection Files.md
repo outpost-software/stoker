@@ -2376,6 +2376,7 @@ type RangeFilter = {
         | "month"
         | ("range" | "week" | "month")[]
         | (() => "range" | "week" | "month" | ("range" | "week" | "month")[])
+    defaultValue?: { from: Date; to: Date } | (() => { from: Date; to: Date } | undefined)
     startOffsetDays?: number | (() => number)
     startOffsetHours?: number
     endOffsetDays?: number

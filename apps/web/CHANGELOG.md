@@ -1,5 +1,14 @@
 # @stoker-platform/web-app
 
+## 0.5.279
+
+### Patch Changes
+
+- feat: allow default range for range picker
+- @stoker-platform/node-client@0.5.126
+    - @stoker-platform/utils@0.5.111
+    - @stoker-platform/web-client@0.5.130
+
 ## 0.5.278
 
 ### Patch Changes
