@@ -1,5 +1,13 @@
 # @stoker-platform/web-client
 
+## 0.5.131
+
+### Patch Changes
+
+- Updated dependencies
+    - @stoker-platform/types@0.5.92
+    - @stoker-platform/utils@0.5.112
+
 ## 0.5.130
 
 ### Patch Changes

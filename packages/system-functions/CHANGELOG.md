@@ -1,5 +1,14 @@
 # @stoker-platform/system-functions
 
+## 0.5.150
+
+### Patch Changes
+
+- Updated dependencies
+    - @stoker-platform/types@0.5.92
+    - @stoker-platform/node-client@0.5.127
+    - @stoker-platform/utils@0.5.112
+
 ## 0.5.149
 
 ### Patch Changes

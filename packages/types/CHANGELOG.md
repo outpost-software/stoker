@@ -1,5 +1,11 @@
 # @stoker-platform/types
 
+## 0.5.92
+
+### Patch Changes
+
+- feat: add ability to hide mandatory permissions on the form
+
 ## 0.5.91
 
 ### Patch Changes

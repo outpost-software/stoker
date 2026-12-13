@@ -1,5 +1,14 @@
 # @stoker-platform/web-app
 
+## 0.5.280
+
+### Patch Changes
+
+- feat: add ability to hide mandatory permissions on the form
+- @stoker-platform/node-client@0.5.127
+    - @stoker-platform/utils@0.5.112
+    - @stoker-platform/web-client@0.5.131
+
 ## 0.5.279
 
 ### Patch Changes
