@@ -5718,6 +5718,12 @@ function RecordForm({
                                                                             restrictionRole.role === role,
                                                                     )
                                                                     if (!roleConfig) return null
+                                                                    const isMandatory =
+                                                                        !roleConfig.assignable ||
+                                                                        !!collectionPermissionWriteRestrictions?.attributeRestrictions?.includes(
+                                                                            restriction.type,
+                                                                        )
+                                                                    if (restriction.hidden && isMandatory) return null
                                                                     return (
                                                                         <div
                                                                             key={`attribute-${permissionsCollection.labels.collection}-${restriction.type}`}

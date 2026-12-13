@@ -380,6 +380,7 @@ type RecordOwnerRestriction = {
     type: "Record_Owner"
     roles: { role: string, assignable?: boolean }[]
     operations?: ("Read" | "Create" | "Update" | "Delete")[]
+    hidden?: boolean
 }
 ```
 
@@ -387,6 +388,7 @@ type RecordOwnerRestriction = {
 | --- | --- | --- |
 | `roles` | `{ role: string, assignable?: boolean }[]` | The roles that this restriction applies to. If `assignable` is `true`, this restriction can be removed for individual users. |
 | `operations` | `("Read" \| "Create" \| "Update" \| "Delete")[]` | If provided, the restriction only applies to the listed operations. |
+| `hidden` | `boolean` | If `true`, the restriction is hidden on the permissions form for roles where it is mandatory (i.e. `assignable` is not `true`). |
 
 #### Record User Restriction
 
@@ -400,6 +402,7 @@ type RecordUserRestriction = {
     roles: { role: string, assignable?: boolean }[]
     collectionField: string
     operations?: ("Read" | "Create" | "Update" | "Delete")[]
+    hidden?: boolean
 }
 ```
 
@@ -408,6 +411,7 @@ type RecordUserRestriction = {
 | `collectionField` | `string` | The field used to assign access. Must be a relational field linked to a users collection. |
 | `roles` | `{ role: string, assignable?: boolean }[]` | The roles that this restriction applies to. If `assignable` is `true`, this restriction can be removed for individual users. |
 | `operations` | `("Read" \| "Create" \| "Update" \| "Delete")[]` | If provided, the restriction only applies to the listed operations. |
+| `hidden` | `boolean` | If `true`, the restriction is hidden on the permissions form for roles where it is mandatory (i.e. `assignable` is not `true`). |
 
 #### Record Property Restriction
 
@@ -421,6 +425,7 @@ type RecordPropertyRestriction = {
     roles: { role: string, assignable?: boolean, values: string[] }[]
     propertyField: string
     operations?: ("Read" | "Create" | "Update" | "Delete")[]
+    hidden?: boolean
 }
 ```
 
@@ -429,6 +434,7 @@ type RecordPropertyRestriction = {
 | `propertyField` | `string` | Must be a String field with `values` set. |
 | `roles` | `{ role: string, assignable?: boolean, values: string[] }[]` | The roles this restriction applies to, and which property values they can access. If `assignable` is `true`, this restriction can be removed for individual users. |
 | `operations` | `("Read" \| "Create" \| "Update" \| "Delete")[]` | If provided, the restriction only applies to the listed operations. |
+| `hidden` | `boolean` | If `true`, the restriction is hidden on the permissions form for roles where it is mandatory (i.e. `assignable` is not `true`). |
 
 ### entityRestrictions.restrictions
 

@@ -219,6 +219,8 @@ export interface RecordUserRestriction {
     collectionField: string
     /** If provided, the restriction only applies to the listed operations */
     operations?: ("Read" | "Create" | "Update" | "Delete")[]
+    /** If `true`, the restriction is not shown on the permissions form for roles where it is mandatory (i.e. not `assignable`) */
+    hidden?: boolean
 }
 /** Users will only be able to access records that they created themselves */
 export interface RecordOwnerRestriction {
@@ -227,6 +229,8 @@ export interface RecordOwnerRestriction {
     roles: AttributeRestrictionRole[]
     /** If provided, the restriction only applies to the listed operations */
     operations?: ("Read" | "Create" | "Update" | "Delete")[]
+    /** If `true`, the restriction is not shown on the permissions form for roles where it is mandatory (i.e. not `assignable`) */
+    hidden?: boolean
 }
 /** Users will only be able to access records that have specified values for a selected field, i.e. only "Not Started" and "In Progress" records */
 export interface RecordPropertyRestriction {
@@ -237,6 +241,8 @@ export interface RecordPropertyRestriction {
     propertyField: string
     /** If provided, the restriction only applies to the listed operations */
     operations?: ("Read" | "Create" | "Update" | "Delete")[]
+    /** If `true`, the restriction is not shown on the permissions form for roles where it is mandatory (i.e. not `assignable`) */
+    hidden?: boolean
 }
 
 export type EntityRestriction = IndividualEntityRestriction | ParentEntityRestriction | ParentPropertyEntityRestriction
