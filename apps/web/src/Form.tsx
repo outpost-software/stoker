@@ -790,7 +790,7 @@ function StringField({
                                                     aria-pressed={formField.value === option}
                                                     // eslint-disable-next-line security/detect-object-injection
                                                     variant={formField.value === option ? "default" : "outline"}
-                                                    className="disabled:opacity-100"
+                                                    className="disabled:opacity-100 transition-none"
                                                 >
                                                     {option}
                                                 </Button>
@@ -1930,10 +1930,13 @@ function MapField({
 }: FieldProps & { isRichText?: boolean; isSignature?: boolean }) {
     const quillRef = useRef<Quill | null>(null)
     const [isSigning, setIsSigning] = useState(false)
-    const signedAt = isSignature ? form.watch(field.name)?.Signed_At : undefined
+    const signatureValue = isSignature ? form.watch(field.name) : undefined
+    const savedSignatureValue = isSignature ? prevState?.[field.name] : undefined
     useEffect(() => {
-        if (signedAt) setIsSigning(false)
-    }, [signedAt])
+        if (signatureValue?.Signed_At || (signatureValue?.Signature && isEqual(signatureValue, savedSignatureValue))) {
+            setIsSigning(false)
+        }
+    }, [signatureValue, savedSignatureValue])
     if (isSignature) {
         return (
             <FormField
@@ -5000,7 +5003,7 @@ function RecordForm({
 
                 const finalRecord = { ...originalRecord, ...cloneDeep(recordToSave) } as StokerRecord
 
-                updateRecord(path, id, recordToSave, {
+                updateRecord(path, id, cloneDeep(recordToSave), {
                     user: userData as UserData & { operation: "create" | "update" | "delete" },
                     originalRecord,
                     onAsyncPreWrite,

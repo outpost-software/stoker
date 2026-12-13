@@ -1,5 +1,11 @@
 # @stoker-platform/web-app
 
+## 0.5.283
+
+### Patch Changes
+
+- fix: fix signature field change not disabling Save button
+
 ## 0.5.282
 
 ### Patch Changes
