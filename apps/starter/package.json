@@ -26,7 +26,7 @@
         "@stoker-platform/node-client": "0.5.127",
         "@stoker-platform/types": "0.5.92",
         "@stoker-platform/utils": "0.5.112",
-        "@stoker-platform/web-app": "0.5.281",
+        "@stoker-platform/web-app": "0.5.282",
         "@stoker-platform/web-client": "0.5.131",
         "algoliasearch": "^5.57.0",
         "firebase-admin": "^14.3.0",

@@ -1,5 +1,11 @@
 # @stoker-platform/web-app
 
+## 0.5.282
+
+### Patch Changes
+
+- fix: fix server-read board drop flicker
+
 ## 0.5.281
 
 ### Patch Changes

@@ -525,7 +525,7 @@ interface DropZoneProps {
     setDragging: React.Dispatch<React.SetStateAction<string | undefined>>
     loadMoreItems: (statusValue: string | number) => Promise<void> | undefined
     itemsPerPage: number | undefined
-    backToStart: () => void
+    backToStart: (latestConstraints?: QueryConstraint[], refresh?: boolean) => void
     setOptimisticList: (serverList?: StokerRecord[], key?: string | number) => void
     search: string | undefined
     searchClearing: boolean
@@ -639,7 +639,7 @@ function DropZone({
                             }
                             removeOptimisticUpdate(labels.collection, record.id)
                             if (isServerReadOnly) {
-                                backToStart()
+                                backToStart(undefined, true)
                             }
                         })
                         .catch((error) => {
@@ -667,7 +667,7 @@ function DropZone({
                             }
                             removeOptimisticUpdate(labels.collection, record.id)
                             if (isServerReadOnly) {
-                                backToStart()
+                                backToStart(undefined, true)
                             }
                         })
                         .catch((error) => {
@@ -1173,11 +1173,13 @@ export function Cards({
     const [prevOrder, setPrevOrder] = useState<{ id: string; desc: boolean }[] | undefined>(undefined)
 
     const backToStart = useCallback(
-        (latestConstraints?: QueryConstraint[]) => {
+        (latestConstraints?: QueryConstraint[], refresh?: boolean) => {
             if (!statusField) return
-            setCursor({})
-            setList({})
-            setServerList({})
+            if (!refresh) {
+                setCursor({})
+                setList({})
+                setServerList({})
+            }
             statusValues?.forEach((statusValue) => {
                 let statusValueToUse: string | number | boolean = statusValue
                 if (statusField.type === "Boolean") {
