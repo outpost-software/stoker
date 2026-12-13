@@ -296,6 +296,9 @@ export const DashboardReminder = ({ reminder, title, collection }: DashboardRemi
                                                             connectionStatus,
                                                             undefined,
                                                             goToRecord,
+                                                            undefined,
+                                                            undefined,
+                                                            !reminder.length || reminder.length === 1,
                                                         )}
                                                     </TableCell>
                                                 ))}

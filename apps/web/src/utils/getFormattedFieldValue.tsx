@@ -57,6 +57,7 @@ const RelationFieldDisplay = ({
     card,
     value,
     lineClamp,
+    dashboard,
 }: {
     field: RelationField
     record: StokerRecord
@@ -67,6 +68,7 @@ const RelationFieldDisplay = ({
     card?: boolean | "header"
     value: Record<string, StokerRecord>
     lineClamp: string
+    dashboard?: boolean
 }) => {
     const [hidden] = useHidden()
     const schema = getSchema()
@@ -90,7 +92,8 @@ const RelationFieldDisplay = ({
                     size="sm"
                     className={cn(
                         !card &&
-                            "w-fit min-w-[100px] md:min-w-[200px] max-w-full whitespace-normal break-words h-auto p-3 bg-background dark:bg-blue-500/50 text-blue-500 dark:text-primary dark:hover:bg-blue-500 dark:border-input",
+                            "w-fit min-w-[100px] max-w-full whitespace-normal break-words h-auto p-3 bg-background dark:bg-blue-500/50 text-blue-500 dark:text-primary dark:hover:bg-blue-500 dark:border-input",
+                        !card && (dashboard ? "md:min-w-[200px] xl:max-[1450px]:min-w-[100px]" : "md:min-w-[200px]"),
                         card &&
                             "w-full max-w-[200px] whitespace-normal break-words h-auto p-3 bg-background dark:bg-blue-500/50 text-blue-500 dark:text-primary dark:hover:bg-blue-500 dark:border-input",
                         relationBlocked && form && "disabled:opacity-100",
@@ -156,6 +159,7 @@ export const getFormattedFieldValue = (
     goToRecord?: (collection: CollectionSchema, record: StokerRecord, field?: RelationField) => void,
     form?: boolean,
     card?: boolean | "header",
+    dashboard?: boolean,
 ) => {
     let lineClamp = "line-clamp-6"
     switch (maxLines) {
@@ -290,6 +294,7 @@ export const getFormattedFieldValue = (
                 card={card}
                 value={value}
                 lineClamp={lineClamp}
+                dashboard={dashboard}
             />
         )
     } else {

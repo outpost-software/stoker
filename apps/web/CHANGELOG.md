@@ -1,5 +1,11 @@
 # @stoker-platform/web-app
 
+## 0.5.281
+
+### Patch Changes
+
+- fix: improve Dashboard responsiveness
+
 ## 0.5.280
 
 ### Patch Changes
