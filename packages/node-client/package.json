@@ -23,23 +23,22 @@
         "build": "vite build"
     },
     "dependencies": {
-        "@google-cloud/storage": "^8.0.1",
+        "@google-cloud/storage": "^9.0.0",
         "@stoker-platform/types": "0.5.92",
         "@stoker-platform/utils": "0.5.112",
-        "@types/luxon": "^3.7.4",
-        "cross-spawn": "^7.0.6",
+        "@types/luxon": "^3.7.6",
+        "cross-spawn": "^8.0.0",
         "lodash": "^4.18.1",
         "luxon": "^3.7.2"
     },
     "peerDependencies": {
-        "firebase-admin": "^14.3.0",
+        "firebase-admin": "^14.6.0",
         "zod": "^3.25.76"
     },
     "devDependencies": {
-        "@rollup/plugin-typescript": "^12.3.0",
-        "@types/cross-spawn": "^6.0.6",
+        "@rollup/plugin-typescript": "^12.4.0",
         "eslint-config-custom": "*",
-        "firebase-admin": "^14.3.0",
+        "firebase-admin": "^14.6.0",
         "tsconfig": "*",
         "vite-plugin-eslint": "^1.8.1",
         "zod": "^3.25.76"

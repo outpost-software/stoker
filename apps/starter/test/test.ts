@@ -15,7 +15,7 @@ import { join } from "node:path"
 import { algoliasearch } from "algoliasearch"
 import { getAuth } from "firebase-admin/auth"
 import dotenv from "dotenv"
-import spawn from "cross-spawn"
+import { spawn } from "cross-spawn"
 
 const stokerMain = join(process.cwd(), "..", "..", "packages", "cli", "lib", "src", "main.js")
 const projectName = `test-project-${Date.now()}`

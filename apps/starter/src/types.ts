@@ -50,6 +50,7 @@ export type CompaniesRecord = SystemFields & {
     Start: FirestoreTimestamp
     Coordinates?: string | number
     Location?: unknown[] | null
+    Signature?: Record<string, unknown>
 }
 
 export type CompaniesCreateInput = {
@@ -67,6 +68,7 @@ export type CompaniesCreateInput = {
     Work_Orders?: StokerRelationObject
     Start: FirestoreTimestamp
     Location?: unknown[] | null
+    Signature?: Record<string, unknown>
 }
 
 export type CompaniesUpdateInput = Partial<CompaniesCreateInput>

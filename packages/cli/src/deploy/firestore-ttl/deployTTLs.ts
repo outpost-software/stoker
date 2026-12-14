@@ -2,7 +2,7 @@ import type { CollectionSchema, CollectionsSchema } from "@stoker-platform/types
 import { runChildProcess, initializeFirebase } from "@stoker-platform/node-client"
 import { getFirestoreDatabaseId } from "@stoker-platform/utils"
 
-import spawn from "cross-spawn"
+import { spawn } from "cross-spawn"
 import { generateSchema } from "../schema/generateSchema.js"
 import { lintSchema } from "../../lint/lintSchema.js"
 
