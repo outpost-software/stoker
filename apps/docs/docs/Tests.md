@@ -77,7 +77,7 @@ runWebConformance({
 The e2e tests run once for each role that has a test user. To set up your test users:
 
 1. Create a user for each role in your development app at `<PROJECT_NAME>.web.app`
-2. Run `export GCP_PROJECT=<PROJECT_NAME> && stoker set-project` in your project's directory.
+2. Run `export GCP_PROJECT=<PROJECT_NAME>` in your project's directory.
 3. Run `stoker emulator-data`. This copies your live app data, including the new users, into the Firebase Emulator Suite.
 4. Add each user to the `users` object in `stoker-test.json` in your project root, keyed by role:
 

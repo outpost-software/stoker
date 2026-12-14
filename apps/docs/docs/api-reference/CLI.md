@@ -15,7 +15,6 @@ These commands are covered in the [Getting Started](/docs/Getting%20Started) gui
 | Command | Description |
 | --- | --- |
 | `init [options]` | Bootstrap a new Stoker project |
-| `set-project` | Select a project to work with. Must be used in conjunction with `export GCP_PROJECT="<PROJECT_NAME>"` |
 | `emulator-data` | Copy live app data into the Firebase Emulator Suite |
 | `start [options]` | Start the Firebase Emulator Suite |
 | `start-web-app` | Start the web app Firebase Emulator Suite |

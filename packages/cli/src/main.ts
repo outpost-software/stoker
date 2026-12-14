@@ -15,7 +15,6 @@ if (
     process.argv[2] &&
     ![
         "init",
-        "set-project",
         "build-web-app",
         "lint-schema",
         "security-report",
@@ -42,6 +41,11 @@ if (process.env.GCP_PROJECT) {
     }
 } else {
     dotenv.config({ path: join(process.cwd(), ".env", ".env"), quiet: true })
+}
+
+if (process.env.GCP_PROJECT) {
+    process.env.CLOUDSDK_CORE_PROJECT = process.env.GCP_PROJECT
+    process.env.GOOGLE_CLOUD_QUOTA_PROJECT = process.env.GCP_PROJECT
 }
 
 import { initProject } from "./project/initProject.js"
@@ -72,7 +76,6 @@ import { securityReport } from "./lint/securityReport.js"
 import { addRecordPrompt } from "./project/addRecordPrompt.js"
 import { seedData } from "./data/seedData.js"
 import { prepareEmulatorData } from "./project/prepareEmulatorData.js"
-import { setProject } from "./project/setProject.js"
 import { setUserRole } from "./ops/setUserRole.js"
 import { setUserCollection } from "./ops/setUserCollection.js"
 import { setUserDocument } from "./ops/setUserDocument.js"
@@ -103,15 +106,6 @@ program
     .option("-f, --force", "force initialization in a non-empty directory")
     .action((options) => {
         initProject(options)
-    })
-
-program
-    .command("set-project")
-    .description(
-        'select a project to work with. Must be used in conjunction with `export GCP_PROJECT="<PROJECT_NAME>"`',
-    )
-    .action(() => {
-        setProject()
     })
 
 program

@@ -1103,7 +1103,8 @@ STOKER_FB_EMULATOR_FUNCTIONS_PORT=${functionsPort}`
         await updateProjectData(38)
     }
 
-    await runChildProcess("npx", ["stoker", "set-project"])
+    process.env.CLOUDSDK_CORE_PROJECT = projectId
+    process.env.GOOGLE_CLOUD_QUOTA_PROJECT = projectId
 
     await addTenant()
 

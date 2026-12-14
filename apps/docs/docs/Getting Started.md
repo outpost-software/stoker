@@ -153,7 +153,7 @@ If you have not already used Firebase in your Google Cloud account, you'll have 
 1. Add a development project using:<br></br>
 `stoker add-project -n <PROJECT_NAME> --development --set-emulator-data`<br></br>
 You'll be prompted to add the first tenant to your project (requires an organization name and a user). If your deployment is stopped for any reason, you can re-run the `add-project` command to resume.
-2. Navigate to the project by running `export GCP_PROJECT=<PROJECT_NAME> && stoker set-project`
+2. Navigate to the project by running `export GCP_PROJECT=<PROJECT_NAME>`
 3. `npm run start`
 4. Navigate to `localhost:4001` and add the password for your test user in the Authentication section (each time you run `npm run start`).
 5. Navigate to `localhost:5173` to see your app. All data will be reset each time you run `npm run start`.
@@ -176,7 +176,7 @@ We recommend setting up notifications in [Error Reporting](https://console.cloud
 
 To deploy your latest changes to a project:
 
-1. Navigate to the project by running `export GCP_PROJECT=<PROJECT_NAME> && stoker set-project`
+1. Navigate to the project by running `export GCP_PROJECT=<PROJECT_NAME>`
 2. Run `stoker deploy`
 
 <br></br>

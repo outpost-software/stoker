@@ -38,6 +38,7 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 const getTenantId = async () => {
     dotenv.config({ path: join(process.cwd(), ".env", ".env"), quiet: true })
     dotenv.config({ path: join(process.cwd(), ".env", `.env.${projectName}`), quiet: true })
+    process.env.GOOGLE_CLOUD_QUOTA_PROJECT = projectName
     await initializeFirebase()
     const db = getStokerFirestore()
     const tenants = await db.collection("tenants").listDocuments()
@@ -226,18 +227,6 @@ describe("CLI", async () => {
 
         await resolveCLICommand(child)
     }, 3600000)
-
-    test("set-project command sets project", async () => {
-        const child = spawn("node", [stokerMain, "set-project"], {
-            stdio: ["pipe", "pipe", "pipe"],
-            env: {
-                ...process.env,
-                GCP_PROJECT: projectName,
-            },
-        })
-
-        await resolveCLICommand(child)
-    }, 10000)
 
     test("add-record-prompt command adds an Area Manager user", async () => {
         dotenv.config({ path: join(process.cwd(), ".env", `.env.${projectName}`), quiet: true })

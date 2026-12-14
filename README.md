@@ -155,7 +155,7 @@ For more information, see [Collection Files](https://stoker-website.web.app/docs
 1. Add a development project using:  
    `stoker add-project -n <PROJECT_NAME> --development --set-emulator-data`  
    You'll be prompted to add the first tenant to your project (requires an organization name and a user). If your deployment is stopped for any reason, you can re-run the `add-project` command to resume. It's normal to see some error messages in the terminal output during deployment.
-2. Navigate to the project by running `export GCP_PROJECT=<PROJECT_NAME> && stoker set-project`
+2. Navigate to the project by running `export GCP_PROJECT=<PROJECT_NAME>`
 3. `npm run start`
 4. Navigate to `localhost:4001` and add the password for your test user in the Authentication section (each time you run `npm run start`).
 5. Navigate to `localhost:5173` to see your app. All data will be reset each time you run `npm run start`.
@@ -178,7 +178,7 @@ We recommend setting up notifications in [Error Reporting](https://console.cloud
 
 To deploy your latest changes to a project:
 
-- Navigate to the project by running `export GCP_PROJECT=<PROJECT_NAME> && stoker set-project`
+- Navigate to the project by running `export GCP_PROJECT=<PROJECT_NAME>`
 - `stoker deploy`
 
 ## Privacy Notice

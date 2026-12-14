@@ -42,6 +42,10 @@ Your Stoker apps run on Google Cloud projects, which are also Firebase projects.
 
 Your [Google Cloud Billing Account ID](https://docs.cloud.google.com/billing/docs/how-to/find-billing-account-id)
 
+#### `GOOGLE_CLOUD_QUOTA_PROJECT` (Recommended)
+
+An existing Google Cloud project to bill project creation operations to. Without it, you may experience occasional failures when creating projects. The project must have the Firebase Management API (`firebase.googleapis.com`) enabled, and your account needs permission to use it for quota, such as the Owner or Editor role.
+
 #### `GCP_ORGANIZATION`
 
 An optional Google Cloud Organization that GCP projects will be created under.
