@@ -1,5 +1,16 @@
 # @stoker-platform/cli
 
+## 0.5.204
+
+### Patch Changes
+
+- feat: improve GCP project management
+- chore: update dependencies
+- Updated dependencies
+    - @stoker-platform/node-client@0.5.128
+    - @stoker-platform/types@0.5.93
+    - @stoker-platform/utils@0.5.113
+
 ## 0.5.203
 
 ### Patch Changes

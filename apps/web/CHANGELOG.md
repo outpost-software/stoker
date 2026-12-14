@@ -1,5 +1,15 @@
 # @stoker-platform/web-app
 
+## 0.5.284
+
+### Patch Changes
+
+- chore: update dependencies
+- Updated dependencies
+    - @stoker-platform/node-client@0.5.128
+    - @stoker-platform/utils@0.5.113
+    - @stoker-platform/web-client@0.5.132
+
 ## 0.5.283
 
 ### Patch Changes

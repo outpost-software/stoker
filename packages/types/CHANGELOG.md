@@ -1,5 +1,11 @@
 # @stoker-platform/types
 
+## 0.5.93
+
+### Patch Changes
+
+- chore: update dependencies
+
 ## 0.5.92
 
 ### Patch Changes

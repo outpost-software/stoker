@@ -1,6 +1,6 @@
 {
     "name": "@stoker-platform/web-app",
-    "version": "0.5.283",
+    "version": "0.5.284",
     "type": "module",
     "license": "SEE LICENSE IN LICENSE.md",
     "scripts": {
@@ -50,9 +50,9 @@
         "@radix-ui/react-tooltip": "^1.4.4",
         "@react-google-maps/api": "^2.20.8",
         "@sentry/react": "^11.27.0",
-        "@stoker-platform/node-client": "0.5.127",
-        "@stoker-platform/utils": "0.5.112",
-        "@stoker-platform/web-client": "0.5.131",
+        "@stoker-platform/node-client": "0.5.128",
+        "@stoker-platform/utils": "0.5.113",
+        "@stoker-platform/web-client": "0.5.132",
         "@tanstack/react-table": "^8.21.3",
         "@types/react": "18.3.32",
         "@types/react-dom": "18.3.7",
