@@ -133,6 +133,10 @@ export const updateRecord = async (
         })
     }
 
+    if (userId && collectionSchema.auth && data.User_ID !== undefined && data.User_ID !== fullOriginalRecord.User_ID) {
+        throw new Error("PERMISSION_DENIED")
+    }
+
     for (const field of fields) {
         if (field.type === "Computed") {
             delete data[field.name]
@@ -402,6 +406,9 @@ export const updateRecord = async (
             if (!originalPermissionsSnapshot?.exists) throw new Error("PERMISSION_DENIED")
             // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
             originalPermissions = originalPermissionsSnapshot.data()!
+            if (originalPermissions.Doc_ID !== recordId || originalPermissions.Collection !== labels.collection) {
+                throw new Error("PERMISSION_DENIED")
+            }
             const suppliedPermissions =
                 user?.permissions && Object.keys(user.permissions).length > 0 ? user.permissions : undefined
             if (partial.Role && partial.Role !== originalRecord.Role && !suppliedPermissions) {

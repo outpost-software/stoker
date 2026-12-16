@@ -368,17 +368,26 @@ export const getOne = async (path: string[], recordId: string, options?: GetOneO
                         delete docData[`${field.name}_Single`]
                     } else {
                         delete docData[field.name]
+                        delete docData[`${field.name}_Lowercase`]
                     }
                 } else if (
                     isServerReadOnly &&
                     fieldCustomization?.custom?.serverAccess?.readValue !== undefined &&
                     field.name in docData
                 ) {
-                    docData[field.name] = await tryPromise(fieldCustomization.custom.serverAccess.readValue, [
+                    const value = await tryPromise(fieldCustomization.custom.serverAccess.readValue, [
                         permissions,
                         latestUser,
                         docData,
                     ])
+                    docData[field.name] = value
+                    if (`${field.name}_Lowercase` in docData) {
+                        if (typeof value === "string") {
+                            docData[`${field.name}_Lowercase`] = value.toLowerCase()
+                        } else {
+                            delete docData[`${field.name}_Lowercase`]
+                        }
+                    }
                 }
             }
         }

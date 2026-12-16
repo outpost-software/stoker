@@ -79,6 +79,7 @@ export const removeRelations = (
                         lastVisible = records.docs[records.docs.length - 1];
 
                         for (const record of records.docs) {
+                            if (!record.ref.path.startsWith(`tenants/${tenantId}/`)) continue;
                             // eslint-disable-next-line @typescript-eslint/no-explicit-any
                             const batch = db.batch();
                             if (field.preserve) {

@@ -18,6 +18,7 @@ import {error as errorLogger} from "firebase-functions/logger";
 import {getApp} from "firebase-admin/app";
 import {
     validateStoragePath,
+    validateSubcollectionFiles,
 } from "./validateStoragePath.js";
 
 /* eslint-disable max-len */
@@ -91,6 +92,11 @@ export const getFiles = async (
                 "invalid-argument",
                 "Invalid collection path",
             );
+        }
+        const subcollectionError =
+            validateSubcollectionFiles(schema, collection);
+        if (subcollectionError) {
+            throw new HttpsError("invalid-argument", subcollectionError);
         }
         // eslint-disable-next-line security/detect-object-injection
         const collectionSchema = schema.collections[collection];

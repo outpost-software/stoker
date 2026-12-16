@@ -1,5 +1,11 @@
 # @stoker-platform/utils
 
+## 0.5.114
+
+### Patch Changes
+
+- fix: security updates
+
 ## 0.5.113
 
 ### Patch Changes

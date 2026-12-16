@@ -319,9 +319,10 @@ Retrieve multiple records from the database.
         noComputedFields?: boolean
     }
 ) => Promise<{
-    cursor: Cursor;
-    pages: number;
     records: StokerRecord[];
+    pages?: number;
+    cursor: Cursor;
+    fetched: number;
 }>
 ```
 
@@ -349,11 +350,13 @@ Retrieve multiple records from the database.
 
 #### Returns
 
+`records`: The results of the query.
+
+`pages`: The total number of pages matching the query.
+
 `cursor`: A cursor object that can be passed to `startAfter` or `endBefore` in `options.pagination` above.
 
-`pages`: The number of pages returned.
-
-`records`: The results of the query.
+`fetched`: The number of records the query retrieved, before any were excluded by `serverAccess` read checks.
 
 ## sendMail
 

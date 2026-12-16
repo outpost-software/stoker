@@ -1,7 +1,7 @@
 {
     "name": "@stoker-platform/system-functions",
     "type": "module",
-    "version": "0.5.151",
+    "version": "0.5.152",
     "license": "SEE LICENSE IN LICENSE.md",
     "main": "lib/main.js",
     "types": "lib/main.d.ts",
@@ -19,9 +19,9 @@
     "dependencies": {
         "@genkit-ai/firebase": "^1.45.0",
         "@genkit-ai/google-genai": "^1.45.0",
-        "@stoker-platform/node-client": "0.5.128",
+        "@stoker-platform/node-client": "0.5.129",
         "@stoker-platform/types": "0.5.93",
-        "@stoker-platform/utils": "0.5.113",
+        "@stoker-platform/utils": "0.5.114",
         "dotenv": "^17.4.2",
         "lodash": "^4.18.1",
         "twilio": "^6.4.0"

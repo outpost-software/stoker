@@ -511,11 +511,19 @@ const restrictedPermissions = (
     return granted
 }
 
+const restrictionActive = (
+    collectionPermissions: CollectionPermissions | undefined,
+    restriction: "recordOwner" | "recordUser" | "recordProperty" | "restrictEntities",
+) => {
+    if (restriction === "restrictEntities") return !!collectionPermissions?.restrictEntities
+    return !!collectionPermissions?.[restriction]?.active
+}
+
 const restrictPrivileges = (
     schema: CollectionsSchema,
     currentUserPermissions: StokerPermissions,
     permissions: StokerPermissions,
-    originalPermissions: StokerPermissions,
+    originalPermissions?: StokerPermissions,
 ) => {
     let granted = true
     let errorDetails = ""
@@ -551,41 +559,18 @@ const restrictPrivileges = (
             }
         }
 
-        if (
-            !collectionPermissions?.recordOwner &&
-            originalCollectionPermissions?.recordOwner &&
-            currentUserCollectionPermissions?.recordOwner
-        ) {
-            errorDetails = `User does not have write access to recordOwner for collection ${collection.labels.collection}`
-            granted = false
-            return
-        }
-        if (
-            !collectionPermissions?.recordUser &&
-            originalCollectionPermissions?.recordUser &&
-            currentUserCollectionPermissions?.recordUser
-        ) {
-            errorDetails = `User does not have write access to recordUser for collection ${collection.labels.collection}`
-            granted = false
-            return
-        }
-        if (
-            !collectionPermissions?.recordProperty &&
-            originalCollectionPermissions?.recordProperty &&
-            currentUserCollectionPermissions?.recordProperty
-        ) {
-            errorDetails = `User does not have write access to recordProperty for collection ${collection.labels.collection}`
-            granted = false
-            return
-        }
-        if (
-            !collectionPermissions?.restrictEntities &&
-            originalCollectionPermissions?.restrictEntities &&
-            currentUserCollectionPermissions?.restrictEntities
-        ) {
-            errorDetails = `User does not have write access to restrictEntities for collection ${collection.labels.collection}`
-            granted = false
-            return
+        if (!collectionPermissions?.operations?.length) return
+        for (const restriction of ["recordOwner", "recordUser", "recordProperty", "restrictEntities"] as const) {
+            if (
+                !restrictionActive(collectionPermissions, restriction) &&
+                restrictionActive(currentUserCollectionPermissions, restriction) &&
+                (!originalCollectionPermissions?.operations?.length ||
+                    restrictionActive(originalCollectionPermissions, restriction))
+            ) {
+                errorDetails = `User does not have write access to ${restriction} for collection ${collection.labels.collection}`
+                granted = false
+                return
+            }
         }
     })
 
@@ -731,7 +716,7 @@ export const permissionsWriteAccess = (
         return granted
     }
 
-    if (currentUserId && currentUserPermissions && originalPermissions) {
+    if (currentUserId && currentUserPermissions) {
         if (!restrictPrivileges(schema, currentUserPermissions, permissions, originalPermissions)) {
             granted = false
             return granted

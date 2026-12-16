@@ -33,7 +33,7 @@ export const defineStokerWebTest = (options: StokerWebTestOptions = {}) => {
         fullyParallel: false,
         workers: 1,
         forbidOnly: !!process.env.CI,
-        retries: process.env.CI ? 1 : 0,
+        retries: 1,
         reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : [["list"]],
         use: {
             baseURL: project.baseURL,

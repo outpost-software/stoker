@@ -1,5 +1,5 @@
 import { writeLog } from "./writeLog.js"
-import { DocumentSnapshot, FieldValue, Timestamp, Transaction } from "firebase-admin/firestore"
+import { DocumentReference, DocumentSnapshot, FieldValue, Timestamp, Transaction } from "firebase-admin/firestore"
 import { getStokerFirestore } from "../utils/getStokerFirestore.js"
 import {
     addSystemFields,
@@ -101,6 +101,10 @@ export const addRecord = async (
     let currentUserClaims: Record<string, unknown> | undefined
     if (userId) {
         await validateCollectionPath(path, collectionSchema)
+    }
+
+    if (userId && collectionSchema.auth && data.User_ID !== undefined) {
+        throw new Error("PERMISSION_DENIED")
     }
 
     const ref = getFirestorePathRef(db, path, tenantId)
@@ -246,22 +250,28 @@ export const addRecord = async (
     }
 
     const preWriteChecks = async (transaction: Transaction, batchSize?: { size: number }) => {
-        const [latestDeploy, maintenanceMode, permissionsSnapshot, latestSchema, latestUser] = await Promise.all([
-            !options?.providedTransaction
-                ? transaction.get(db.collection("system_deployment").doc("latest_deploy"))
-                : Promise.resolve({} as DocumentSnapshot),
-            !options?.providedTransaction
-                ? transaction.get(db.collection("system_deployment").doc("maintenance_mode"))
-                : Promise.resolve({} as DocumentSnapshot),
-            userId
-                ? transaction.get(
-                      db.collection("tenants").doc(tenantId).collection("system_user_permissions").doc(userId),
-                  )
-                : Promise.resolve({} as DocumentSnapshot),
-            !options?.providedSchema ? fetchCurrentSchema() : Promise.resolve(options.providedSchema),
-            userId ? getUser(userId) : Promise.resolve(undefined),
-        ])
-        if (batchSize) batchSize.size += 3
+        const [latestDeploy, maintenanceMode, permissionsSnapshot, latestSchema, latestUser, existingDoc] =
+            await Promise.all([
+                !options?.providedTransaction
+                    ? transaction.get(db.collection("system_deployment").doc("latest_deploy"))
+                    : Promise.resolve({} as DocumentSnapshot),
+                !options?.providedTransaction
+                    ? transaction.get(db.collection("system_deployment").doc("maintenance_mode"))
+                    : Promise.resolve({} as DocumentSnapshot),
+                userId
+                    ? transaction.get(
+                          db.collection("tenants").doc(tenantId).collection("system_user_permissions").doc(userId),
+                      )
+                    : Promise.resolve({} as DocumentSnapshot),
+                !options?.providedSchema ? fetchCurrentSchema() : Promise.resolve(options.providedSchema),
+                userId ? getUser(userId) : Promise.resolve(undefined),
+                !options?.providedTransaction
+                    ? transaction.get(ref.doc(docId) as DocumentReference)
+                    : Promise.resolve(undefined),
+            ])
+        if (batchSize) batchSize.size += 4
+
+        if (existingDoc?.exists) throw new Error("PERMISSION_DENIED")
 
         if (!options?.providedTransaction) {
             if (!latestDeploy.exists) throw new Error("VERSION_ERROR")
@@ -473,7 +483,7 @@ export const addRecord = async (
                 undefined,
                 batchSize,
             )
-            transaction.set(ref.doc(docId), record)
+            transaction.create(ref.doc(docId), record)
         } catch (error) {
             if (!options?.providedTransaction) {
                 const postWriteErrorArgs: PostWriteErrorHookArgs = {

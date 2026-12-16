@@ -28,6 +28,7 @@ import {
     hasDependencyAccess,
     isRelationField,
     privateFieldAccess,
+    roleHasOperationAccess,
 } from "@stoker-platform/utils";
 
 /* eslint-disable max-len */
@@ -119,11 +120,22 @@ export const searchResults = async (
     if (!fullTextSearch?.length) {
         throw new HttpsError("invalid-argument", "Collection does not have full text search enabled");
     }
+    const readRoles = schema.config.roles.filter((role) => roleHasOperationAccess(collectionSchema, role, "read"));
+    if (readRoles.every((role) =>
+        collectionSchema.preloadCache?.roles.includes(role) ||
+        collectionSchema.access.serverReadOnly?.includes(role),
+    )) {
+        throw new HttpsError("failed-precondition", "Server search is not available for this collection");
+    }
     const db = getStokerFirestore();
     const permissionsSnapshot = await db.collection("tenants").doc(tenantId).collection("system_user_permissions").doc(user).get();
     const permissions = permissionsSnapshot.data() as StokerPermissions;
     if (!permissions?.Role) {
         throw new HttpsError("permission-denied", "User permissions not found");
+    }
+
+    if (collectionSchema.access.serverReadOnly?.includes(permissions.Role)) {
+        throw new HttpsError("permission-denied", "Server search is not available for this role");
     }
 
     // eslint-disable-next-line security/detect-object-injection

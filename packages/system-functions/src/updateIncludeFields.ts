@@ -178,6 +178,7 @@ export const updateIncludeFields = (
                             lastVisible = records.docs[records.docs.length - 1];
 
                             for (const record of records.docs) {
+                                if (!record.ref.path.startsWith(`tenants/${tenantId}/`)) continue;
                                 const includeFields = field.includeFields;
                                 if (cancelled) return;
                                 await db.runTransaction(async (transaction) => {

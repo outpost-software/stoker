@@ -1,4 +1,5 @@
 import {
+    CollectionCustomization,
     CollectionField,
     CollectionsSchema,
     PostOperationHookArgs,
@@ -8,6 +9,7 @@ import {
     StokerCollection,
     StokerPermissions,
     StokerRecord,
+    StokerRole,
 } from "@stoker-platform/types"
 import { getCollectionRefs } from "./getCollectionRefs.js"
 import { DocumentSnapshot, QuerySnapshot, Transaction, WhereFilterOp } from "firebase-admin/firestore"
@@ -27,6 +29,61 @@ import { getOne } from "./getOne.js"
 import cloneDeep from "lodash/cloneDeep.js"
 import { fetchCurrentSchema } from "../utils/fetchSchema.js"
 import { getUser } from "../utils/getUser.js"
+import type { UserRecord } from "firebase-admin/auth"
+
+type ReadHook = (permissions: StokerPermissions, user: UserRecord, record?: StokerRecord) => boolean | Promise<boolean>
+
+const getQueriedReadHooks = async (
+    schema: CollectionsSchema,
+    collectionName: StokerCollection,
+    customization: CollectionCustomization,
+    permissions: StokerPermissions,
+    user: UserRecord,
+    constraints: [string, string?, unknown?][] = [],
+    orderByField?: string,
+) => {
+    const hooks = new Set<ReadHook>()
+    const clauses = orderByField ? [...constraints, [orderByField]] : constraints
+    for (const [name, operator, value] of clauses) {
+        // eslint-disable-next-line security/detect-object-injection
+        const field = schema.collections[collectionName].fields
+            .filter(
+                ({ name: fieldName }) =>
+                    name === fieldName || name.startsWith(`${fieldName}_`) || name.startsWith(`${fieldName}.`),
+            )
+            .sort((a, b) => b.name.length - a.name.length)[0]
+        if (!field) continue
+        const fieldCustomization = getFieldCustomization(field, customization)
+        const serverAccess = fieldCustomization?.custom?.serverAccess
+        if (!serverAccess?.read && !serverAccess?.readValue) continue
+
+        if (isRelationField(field) && name === `${field.name}_Array` && operator === "array-contains") {
+            const relationList = schema.collections[field.collection]?.relationLists?.find(
+                (relationList) => relationList.collection === collectionName && relationList.field === field.name,
+            )
+            if (
+                relationList &&
+                (!relationList.roles || relationList.roles.includes(permissions.Role as StokerRole)) &&
+                typeof value === "string" &&
+                (await getOne([field.collection], value, { userId: user.uid, noComputedFields: true }).catch(
+                    () => false,
+                ))
+            ) {
+                continue
+            }
+        }
+
+        if (
+            serverAccess.readValue ||
+            !serverAccess.read ||
+            !(await tryPromise(serverAccess.read, [permissions, user]).catch(() => false))
+        ) {
+            throw new Error("PERMISSION_DENIED")
+        }
+        hooks.add(serverAccess.read)
+    }
+    return [...hooks]
+}
 
 const getSubcollections = async (
     tenantId: string,
@@ -246,7 +303,8 @@ export const getSome = async (path: string[], options?: GetSomeOptions) => {
     const tenantId = getTenant()
     const db = getStokerFirestore()
 
-    let pages: number
+    let pages: number | undefined
+    let fetched = 0
     let cursor: Cursor
     let docs: Map<string, StokerRecord>
 
@@ -289,6 +347,19 @@ export const getSome = async (path: string[], options?: GetSomeOptions) => {
             if (!permissions.Enabled) throw new Error("PERMISSION_DENIED")
         }
 
+        const queriedReadHooks =
+            permissions?.Role && latestUser && collectionSchema.access.serverReadOnly?.includes(permissions.Role)
+                ? await getQueriedReadHooks(
+                      schema,
+                      collectionName,
+                      customization,
+                      permissions,
+                      latestUser,
+                      constraints,
+                      options?.pagination?.orderByField,
+                  )
+                : []
+
         let refs = getCollectionRefs(
             tenantId,
             path,
@@ -298,7 +369,12 @@ export const getSome = async (path: string[], options?: GetSomeOptions) => {
             permissions!,
             latestUser?.customClaims ?? {},
         )
-        if (refs.length === 0) return { cursor: {}, pages: 0, records: [] }
+        if (refs.length === 0) {
+            docs = new Map<string, StokerRecord>()
+            cursor = { first: new Map<number, DocumentSnapshot>(), last: new Map<number, DocumentSnapshot>() }
+            pages = 0
+            return
+        }
         if (constraints) {
             refs = refs.map((ref) => {
                 constraints.forEach(([field, operator, value]) => {
@@ -395,8 +471,13 @@ export const getSome = async (path: string[], options?: GetSomeOptions) => {
             cursor.first.set(snapshots.indexOf(snapshot), snapshot.docs[0])
             cursor.last.set(snapshots.indexOf(snapshot), snapshot.docs.at(-1) || snapshot.docs[0])
         }
+        fetched = docs.size
 
-        if (options?.pagination) {
+        const collectionReadHook =
+            !!permissions?.Role &&
+            !!collectionSchema.access.serverReadOnly?.includes(permissions.Role) &&
+            customization.custom?.serverAccess?.read !== undefined
+        if (options?.pagination && !queriedReadHooks.length && !collectionReadHook) {
             let constraintRef = refs[0]
             if (constraints) {
                 constraintRef = constraints.reduce((ref, [field, operator, value]) => {
@@ -495,10 +576,13 @@ export const getSome = async (path: string[], options?: GetSomeOptions) => {
             if (options?.userId && permissions?.Role) {
                 if (!latestUser) throw new Error("USER_ERROR")
                 const isServerReadOnly = !!collectionSchema.access.serverReadOnly?.includes(permissions.Role)
-                const allowedCollection =
+                let allowedCollection =
                     isServerReadOnly && customization.custom?.serverAccess?.read !== undefined
                         ? await tryPromise(customization.custom.serverAccess.read, [permissions, latestUser, doc])
                         : true
+                for (const read of queriedReadHooks) {
+                    allowedCollection &&= await tryPromise(read, [permissions, latestUser, doc])
+                }
                 if (!allowedCollection) {
                     docs.delete(doc.id)
                     accessControlRecords.delete(doc.id)
@@ -528,6 +612,8 @@ export const getSome = async (path: string[], options?: GetSomeOptions) => {
                         } else {
                             // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
                             delete docs.get(doc.id)![field.name]
+                            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+                            delete docs.get(doc.id)![`${field.name}_Lowercase`]
                         }
                     } else if (
                         isServerReadOnly &&
@@ -535,10 +621,20 @@ export const getSome = async (path: string[], options?: GetSomeOptions) => {
                         field.name in doc
                     ) {
                         // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-                        docs.get(doc.id)![field.name] = await tryPromise(
-                            fieldCustomization.custom.serverAccess.readValue,
-                            [permissions, latestUser, doc],
-                        )
+                        const record = docs.get(doc.id)!
+                        const value = await tryPromise(fieldCustomization.custom.serverAccess.readValue, [
+                            permissions,
+                            latestUser,
+                            doc,
+                        ])
+                        record[field.name] = value
+                        if (`${field.name}_Lowercase` in record) {
+                            if (typeof value === "string") {
+                                record[`${field.name}_Lowercase`] = value.toLowerCase()
+                            } else {
+                                delete record[`${field.name}_Lowercase`]
+                            }
+                        }
                     }
                 }
             }
@@ -580,5 +676,5 @@ export const getSome = async (path: string[], options?: GetSomeOptions) => {
     }
 
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
-    return { cursor: cursor!, pages: pages!, records: Array.from(docs!.values()) }
+    return { cursor: cursor!, pages, records: Array.from(docs!.values()), fetched }
 }

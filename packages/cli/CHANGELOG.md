@@ -1,5 +1,14 @@
 # @stoker-platform/cli
 
+## 0.5.205
+
+### Patch Changes
+
+- fix: security updates
+- Updated dependencies
+    - @stoker-platform/node-client@0.5.129
+    - @stoker-platform/utils@0.5.114
+
 ## 0.5.204
 
 ### Patch Changes

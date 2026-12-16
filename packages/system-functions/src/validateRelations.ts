@@ -359,8 +359,9 @@ export const validateRelations = (
 
         const getSourceDocument = async (collection: CollectionSchema, id: string) => {
             const snapshot = await db.collectionGroup(collection.labels.collection).where("id", "==", id).get().catch();
-            if (snapshot.size === 0) return;
-            return snapshot.docs[0].data() as StokerRecord;
+            const doc = snapshot.docs.find((doc) => doc.ref.path.startsWith(`tenants/${tenantId}/`));
+            if (!doc) return;
+            return doc.data() as StokerRecord;
         };
 
         const fieldRelationsChanged = (field: RelationField) => {

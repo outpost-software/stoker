@@ -315,9 +315,9 @@ Retrieve multiple records from the database.
         noComputedFields?: boolean
     }
 ) => Promise<{
-    cursor: Cursor;
-    pages: number | undefined;
     records: StokerRecord[];
+    pages: number | undefined;
+    cursor: Cursor;
 }>
 ```
 
@@ -341,11 +341,11 @@ Retrieve multiple records from the database.
 
 #### Returns
 
-`cursor`: A cursor object that can be passed to `startAfter` or `endBefore` in `options.pagination` above.
+`records`: The results of the query.
 
 `pages`: The number of pages returned.
 
-`records`: The results of the query.
+`cursor`: A cursor object that can be passed to `startAfter` or `endBefore` in `options.pagination` above.
 
 ## subscribeOne
 
@@ -521,9 +521,6 @@ Send an email to the system administrator email defined in `ADMIN_EMAIL` in `.en
 (
     subject: string,
     text?: string,
-    html?: string,
-    cc?: string | string[],
-    bcc?: string | string[],
     replyTo?: string
 ) => Promise<void>
 ```

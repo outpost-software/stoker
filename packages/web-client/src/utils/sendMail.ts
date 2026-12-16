@@ -26,7 +26,7 @@ export const sendMail = async (
     const env = getEnv()
     const mode = env.MODE
     if (mode === "development") {
-        await sendAdminEmail(subject, text, html, cc, bcc, replyTo)
+        await sendAdminEmail(subject, text || html, replyTo)
         return
     }
 

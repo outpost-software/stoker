@@ -473,9 +473,9 @@ stoker["adminemail"] = onCall({
         process.env.ADMIN_EMAIL,
         request.data.subject,
         request.data.text,
-        request.data.html,
-        request.data.cc,
-        request.data.bcc,
+        undefined,
+        undefined,
+        undefined,
         request.data.replyTo
     );
 });

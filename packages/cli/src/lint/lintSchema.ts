@@ -534,6 +534,12 @@ export const lintSchema = async (noLog = false) => {
                     `Collection ${collectionName} has a parent collection ${parentCollection} that does not exist`,
                 )
             }
+            if (files) {
+                errors.push(`Collection ${collectionName} is a subcollection and cannot have files access settings`)
+            }
+            if (access.customStorageRules) {
+                errors.push(`Collection ${collectionName} is a subcollection and cannot have custom storage rules`)
+            }
         }
         if (roleSystemFields) {
             for (const field of roleSystemFields) {
@@ -704,6 +710,16 @@ export const lintSchema = async (noLog = false) => {
             }
         }
 
+        const roleHasEntityRestrictions = (role: StokerRole) =>
+            !!(
+                access.entityRestrictions?.restrictions?.some((restriction) =>
+                    restriction.roles.some((accessRole) => accessRole.role === role),
+                ) ||
+                access.entityRestrictions?.parentFilters?.some((parentFilter) =>
+                    parentFilter.roles.some((accessRole) => accessRole.role === role),
+                )
+            )
+
         if (fullTextSearch) {
             for (const field of fullTextSearch) {
                 if (!fieldNames.includes(field)) {
@@ -723,17 +739,9 @@ export const lintSchema = async (noLog = false) => {
                 }
             }
             if (access.entityRestrictions) {
-                const { restrictions, parentFilters } = access.entityRestrictions
                 for (const role of readRoles) {
-                    const hasEntityRestrictions =
-                        restrictions?.some((restriction) =>
-                            restriction.roles.some((accessRole) => accessRole.role === role),
-                        ) ||
-                        parentFilters?.some((parentFilter) =>
-                            parentFilter.roles.some((accessRole) => accessRole.role === role),
-                        )
                     if (
-                        hasEntityRestrictions &&
+                        roleHasEntityRestrictions(role) &&
                         !preloadCache?.roles.includes(role) &&
                         !access.serverReadOnly?.includes(role)
                     ) {
@@ -749,6 +757,18 @@ export const lintSchema = async (noLog = false) => {
             for (const role of ai.chat.roles) {
                 if (!roles.includes(role)) {
                     errors.push(`Collection ${collectionName} has a chat role ${role} that does not exist`)
+                }
+                const hasAttributeRestrictions = access.attributeRestrictions?.some(
+                    (restriction) =>
+                        (!("operations" in restriction) ||
+                            !restriction.operations ||
+                            restriction.operations.includes("Read")) &&
+                        restriction.roles.some((accessRole) => accessRole.role === role),
+                )
+                if (hasAttributeRestrictions || roleHasEntityRestrictions(role)) {
+                    errors.push(
+                        `Collection ${collectionName} has a chat role ${role} with attribute or entity restrictions. The chat bot retrieves context from all records in the collection, so it cannot be assigned to roles with record-level restrictions`,
+                    )
                 }
             }
         }

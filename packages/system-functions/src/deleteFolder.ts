@@ -18,6 +18,7 @@ import {error as errorLogger} from "firebase-functions/logger";
 import {getApp} from "firebase-admin/app";
 import {
     validateStoragePath,
+    validateSubcollectionFiles,
 } from "./validateStoragePath.js";
 
 /* eslint-disable max-len */
@@ -68,6 +69,22 @@ const getFilesForPath = async (
     return items;
 };
 
+const canDelete = async (
+    bucket: Bucket,
+    path: string,
+    role: string,
+    user: string,
+) => {
+    const [metadata] = await bucket.file(path).getMetadata();
+    const customMetadata = metadata.metadata || {};
+    const deleteRoles = typeof customMetadata.delete === "string" ?
+        customMetadata.delete.split(",") : [];
+    if (!(deleteRoles.includes(role) || deleteRoles.includes("*") || customMetadata.createdBy === user)) {
+        errorLogger("User does not have permission to delete this file");
+        throw new HttpsError("internal", "Error deleting folder");
+    }
+};
+
 const deleteFolderRecursively = async (
     folderPath: string,
     basePath: string,
@@ -82,20 +99,13 @@ const deleteFolderRecursively = async (
         if (item.isFolder) {
             await deleteFolderRecursively(item.fullPath, basePath, bucket, role, user);
         } else if (item.name !== ".placeholder") {
-            const [metadata] = await bucket.file(item.fullPath).getMetadata();
-            const customMetadata = metadata.metadata || {};
-            const deleteRoles = typeof customMetadata.delete === "string" ?
-                customMetadata.delete.split(",") : [];
-            if (deleteRoles.includes(role) || deleteRoles.includes("*") || customMetadata.createdBy === user) {
-                await bucket.file(item.fullPath).delete();
-            } else {
-                errorLogger("User does not have permission to delete this file");
-                throw new HttpsError("internal", "Error deleting folder");
-            }
+            await canDelete(bucket, item.fullPath, role, user);
+            await bucket.file(item.fullPath).delete();
         }
     }
 
     const placeholderPath = `${folderPath}/.placeholder`;
+    await canDelete(bucket, placeholderPath, role, user);
     await bucket.file(placeholderPath).delete();
 };
 
@@ -180,6 +190,11 @@ export const deleteFolder = async (
                 "Invalid collection path",
             );
         }
+        const subcollectionError =
+            validateSubcollectionFiles(schema, collection);
+        if (subcollectionError) {
+            throw new HttpsError("invalid-argument", subcollectionError);
+        }
         // eslint-disable-next-line security/detect-object-injection
         const collectionSchema = schema.collections[collection];
         const db = getStokerFirestore();
@@ -229,6 +244,7 @@ export const deleteFolder = async (
             throw new HttpsError("internal", "Error deleting folder");
         }
 
+        await canDelete(bucket, `${folderPath}/.placeholder`, permissions.Role, user);
         await deleteFolderRecursively(folderPath, basePath, bucket, permissions.Role, user);
 
         return;

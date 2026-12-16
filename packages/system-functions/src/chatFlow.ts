@@ -1,5 +1,10 @@
 import {vertexAI} from "@genkit-ai/google-genai";
-import {CollectionSchema, CollectionsSchema} from "@stoker-platform/types";
+import {
+    CollectionSchema,
+    CollectionsSchema,
+    StokerPermissions,
+} from "@stoker-platform/types";
+import {collectionAccess} from "@stoker-platform/utils";
 import {
     defineFirestoreRetriever,
 } from "@genkit-ai/firebase";
@@ -24,7 +29,7 @@ import {join} from "node:path";
 
 const embedder = vertexAI.embedder("text-embedding-005");
 
-export const chatAuthPolicy = (
+export const chatAuthPolicy = async (
     auth: AuthData | null,
     collection: CollectionSchema,
 ) => {
@@ -37,6 +42,25 @@ export const chatAuthPolicy = (
         return false;
     }
     if (!collection.ai?.chat?.roles.includes(token.role)) {
+        return false;
+    }
+    try {
+        const db = getStokerFirestore();
+        const permissionsSnapshot = await db
+            .collection("tenants")
+            .doc(token.tenant)
+            .collection("system_user_permissions")
+            .doc(user)
+            .get();
+        const permissions = permissionsSnapshot.data() as StokerPermissions | undefined;
+        if (!permissions?.Enabled || permissions.Role !== token.role) {
+            return false;
+        }
+        const collectionPermissions = permissions.collections?.[collection.labels.collection];
+        if (!collectionPermissions || !collectionAccess("Read", collectionPermissions)) {
+            return false;
+        }
+    } catch {
         return false;
     }
     return true;

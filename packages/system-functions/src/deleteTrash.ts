@@ -64,7 +64,8 @@ export const deleteTrash = (
                         lastVisible = records.docs[records.docs.length - 1];
 
                         for (const doc of records.docs) {
-                            if (!doc.ref.path.includes(`tenants/${tenantId}`)) {
+                            const tenantPath = `tenants/${tenantId}/`;
+                            if (!doc.ref.path.startsWith(tenantPath)) {
                                 continue;
                             }
                             const record = doc.data() as StokerRecord;

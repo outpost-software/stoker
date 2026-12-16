@@ -1,4 +1,5 @@
 import {validateStorageName} from "@stoker-platform/utils";
+import {CollectionsSchema} from "@stoker-platform/types";
 
 export const validateStoragePath = (path: string): string | null => {
     if (!path) return null;
@@ -31,3 +32,13 @@ export const validateStoragePath = (path: string): string | null => {
     return null;
 };
 
+export const validateSubcollectionFiles = (
+    schema: CollectionsSchema,
+    collection: string,
+): string | null => {
+    // eslint-disable-next-line security/detect-object-injection
+    if (schema.collections[collection]?.parentCollection) {
+        return "Files are not available for subcollections";
+    }
+    return null;
+};

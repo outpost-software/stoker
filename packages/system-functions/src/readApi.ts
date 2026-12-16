@@ -223,7 +223,7 @@ export const readApi = async (
                         response.sendChunk({result: {records: chunk.records}});
                     }
 
-                    if (chunk.records.length === 500) {
+                    if (chunk.fetched === 500) {
                         await getChunk(chunk.cursor);
                         return;
                     } else {
@@ -231,7 +231,7 @@ export const readApi = async (
                     }
                 };
 
-                let result: {records: StokerRecord[], pages: number};
+                let result: {records: StokerRecord[], pages?: number};
                 if (!getSomeOptions.pagination && request.data.stream) {
                     await getChunk();
                     return {result: {records: docs}};
